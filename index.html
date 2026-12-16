@@ -158,13 +158,44 @@ input.txt:focus{outline:2px solid var(--teal)}
 .tgt-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border-radius:12px;padding:6px 10px;margin:6px 0}
 .tgt-row .ord{font-weight:900;color:var(--gold);font-size:14px;white-space:nowrap}
 .tgt-row .pts{margin-left:auto;font-size:12px;color:#d9c8ff;text-align:right;line-height:1.45}
-.hand{display:flex;gap:10px;flex-wrap:wrap}
-.hcard{width:118px;min-height:150px;border-radius:16px;padding:12px 10px;text-align:center;color:#fff;border:3px solid rgba(255,255,255,.75);display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 8px 18px rgba(0,0,0,.35)}
-.hcard .ci{font-size:34px;line-height:1}
-.hcard .ct{font-weight:900;font-size:17px}
-.hcard .cd{font-size:12px;line-height:1.5;opacity:.92}
-.hcard.sel{border-color:var(--gold);transform:translateY(-8px);box-shadow:0 14px 26px rgba(0,0,0,.45)}
-.hcard:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.hand{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
+/* ===== 手牌：照片式木紋牌面（原創 CSS 質感） ===== */
+.hcard{--cb:#c73e26;--cd:#7e1f10;--cl:#e8704f;width:132px;min-height:196px;border-radius:13px;padding:7px 8px 8px;text-align:center;color:#fff;
+ border:5px solid #f8f3e8;display:flex;flex-direction:column;align-items:stretch;gap:2px;position:relative;overflow:hidden;
+ box-shadow:0 8px 18px rgba(0,0,0,.4),inset 0 0 0 1.5px rgba(60,25,10,.45),inset 0 0 26px rgba(0,0,0,.28);
+ background:
+  repeating-linear-gradient(93deg,rgba(0,0,0,.13) 0 2px,transparent 2px 7px,rgba(255,255,255,.07) 7px 9px,transparent 9px 15px),
+  repeating-linear-gradient(178deg,rgba(0,0,0,.07) 0 1px,transparent 1px 11px),
+  radial-gradient(46px 30px at 72% 30%,rgba(0,0,0,.20),transparent 70%),
+  radial-gradient(60px 42px at 22% 78%,rgba(255,255,255,.13),transparent 70%),
+  linear-gradient(160deg,var(--cl) 0%,var(--cb) 46%,var(--cd) 115%)}
+.hcard .corners{display:flex;justify-content:space-between;align-items:center;padding:0 1px}
+.hcard .corner{width:23px;height:23px;border-radius:50%;background:rgba(43,18,8,.72);border:1.8px solid rgba(255,240,214,.8);
+ color:#ffe9c9;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;line-height:1;text-shadow:0 1px 1px #000}
+.hcard .corner.sm{font-size:9.5px}
+.hcard .arc{display:block;width:100%;height:30px;margin:-4px 0 -2px}
+.hcard .arc text{font-family:Georgia,"Times New Roman",serif;font-weight:900;font-size:16.5px;letter-spacing:2.5px;fill:rgba(48,20,8,.88)}
+.hcard .mid{flex:1;display:flex;align-items:stretch;gap:7px;min-height:74px}
+.hcard .strip{flex:none;width:17px;border-radius:4px;background:rgba(43,18,8,.78);border:1.5px solid rgba(255,240,214,.55);
+ display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding:5px 0}
+.hcard .strip i{width:9px;height:11px;border-radius:2px;border:1.4px solid rgba(255,240,214,.75);background:rgba(0,0,0,.35);display:block}
+.hcard .strip i.on{background:#ff3b2f;border-color:#ffd9d2;box-shadow:0 0 6px rgba(255,70,50,.9)}
+.hcard .big{flex:1;display:flex;align-items:center;justify-content:center;font-family:Georgia,"Times New Roman",serif;
+ font-weight:900;font-size:64px;line-height:1;color:rgba(56,23,9,.92);
+ text-shadow:0 2px 0 rgba(255,225,190,.35),0 -1.5px 0 rgba(0,0,0,.45),2px 3px 4px rgba(0,0,0,.35)}
+.hcard .big.wide{font-size:46px;letter-spacing:-2px}
+.hcard .big svg{width:56px;height:66px;filter:drop-shadow(2px 3px 3px rgba(0,0,0,.4))}
+.hcard .ct{font-weight:900;font-size:15.5px;line-height:1.25;background:rgba(30,14,6,.66);border-radius:8px 8px 0 0;padding:5px 4px 1px;text-shadow:0 1px 2px #000}
+.hcard .cd{font-size:11.5px;line-height:1.45;background:rgba(30,14,6,.66);border-radius:0 0 8px 8px;padding:1px 5px 6px;color:#fff3df}
+.hcard.sel{border-color:var(--gold);transform:translateY(-9px);box-shadow:0 16px 28px rgba(0,0,0,.5),0 0 0 3px rgba(255,201,77,.65)}
+.hcard:disabled{opacity:.58;filter:saturate(.55);cursor:not-allowed;transform:none}
+/* 其他玩家手牌：其顏色的牌背疊 */
+.backs{display:inline-flex;align-items:center;vertical-align:middle;margin-left:2px}
+.backs .bk{width:17px;height:24px;border-radius:3.5px;border:1.8px solid #f8f3e8;margin-left:-8px;flex:none;
+ box-shadow:0 2px 5px rgba(0,0,0,.45),inset 0 0 7px rgba(0,0,0,.35);
+ background:repeating-linear-gradient(93deg,rgba(0,0,0,.16) 0 1.5px,transparent 1.5px 5px),linear-gradient(160deg,var(--bl),var(--bb) 55%,var(--bd))}
+.backs .bk:first-child{margin-left:0}
+.backs .bk-n{margin-left:7px;font-weight:800;color:var(--ink)}
 .log{margin-top:14px;background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:16px;padding:12px 16px;font-size:14px;line-height:1.8;max-height:190px;overflow:auto}
 .log .lt{font-weight:900;color:var(--gold)}
 .notes{margin-top:14px;background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
@@ -189,7 +220,8 @@ input.txt:focus{outline:2px solid var(--teal)}
  .actions{flex-direction:row;flex-wrap:wrap}
  .actions .act-btn{flex:1 1 140px}
  .bottom-cols{grid-template-columns:1fr}
- .hcard{width:calc(33.333% - 8px);min-width:96px;min-height:138px}
+ .hcard{width:calc(33.333% - 9px);min-width:100px;min-height:182px}
+ .hcard .big{font-size:52px}.hcard .big.wide{font-size:38px}.hcard .big svg{width:46px;height:56px}
 }
 </style>
 </head>
@@ -209,15 +241,41 @@ var TIKIS=[
  {id:8,name:"Lokahi",color:"紫色",hex:"#8e24aa",dark:"#4a148c"}
 ];
 var CARDS={
- up1:{label:"上移 1",icon:"↑",desc:"選一座提基，往上移 1 格"},
- up2:{label:"上移 2",icon:"⇑",desc:"選一座提基，往上移 2 格"},
- up3:{label:"上移 3",icon:"⤒",desc:"選一座提基，往上移 3 格"},
- bottom:{label:"推到底",icon:"⇓",desc:"選一座提基，移到最底下"},
- burn:{label:"燃燒推倒",icon:"🔥",desc:"推倒最底下的提基（全場第一張牌不能用）"},
- push2:{label:"下推 2",icon:"↓",desc:"選一座提基，往下推 2 格（進階變體）"},
- swap:{label:"相鄰交換",icon:"⇅",desc:"選一座提基，與下方相鄰的交換（進階變體）"}
+ up1:{label:"上移 1",icon:"↑",en:"TIKI UP",big:"1",corner:"1",strip:4,desc:"選一座提基，往上移 1 格"},
+ up2:{label:"上移 2",icon:"⇑",en:"TIKI UP",big:"2",corner:"2",strip:3,desc:"選一座提基，往上移 2 格"},
+ up3:{label:"上移 3",icon:"⤒",en:"TIKI UP",big:"3",corner:"3",strip:2,desc:"選一座提基，往上移 3 格"},
+ bottom:{label:"推到底",icon:"⇓",en:"TIKI TOPPLE",big:"arrowDown",corner:"↓",strip:4,desc:"選一座提基，移到最底下"},
+ burn:{label:"燃燒推倒",icon:"🔥",en:"TIKI TOAST",big:"X",corner:"✕",strip:4,desc:"推倒最底下的提基（全場第一張牌不能用）"},
+ push2:{label:"下推 2",icon:"↓",en:"TIKI PUSH",big:"-2",corner:"-2",strip:3,desc:"選一座提基，往下推 2 格（進階變體）"},
+ swap:{label:"相鄰交換",icon:"⇅",en:"TIKI WIKI",big:"arrowSwap",corner:"⇅",strip:2,desc:"選一座提基，與下方相鄰的交換（進階變體）"}
 };
-var SEAT_COLORS=["#e53935","#1e88e5","#43a047","#fb8c00"];
+var SEAT_COLORS=["#e53935","#1e88e5","#43a047","#d9a400"];
+/* 每位玩家的手牌顏色：紅／藍／綠／黃（木紋牌面與牌背） */
+var SEAT_CARD=[
+ {base:"#c73e26",dark:"#7e1f10",light:"#e8704f"},
+ {base:"#1e7fc4",dark:"#0d4d7d",light:"#4aa8e0"},
+ {base:"#2e9e4f",dark:"#145c2a",light:"#55c274"},
+ {base:"#e0ac00",dark:"#8f6d00",light:"#f5c93e"}
+];
+function cardFaceHtml(card,i){
+ var c=CARDS[card],cells="";
+ for(var k=0;k<5;k++)cells+='<i class="'+(k===c.strip?"on":"")+'"></i>';
+ var big;
+ if(c.big==="arrowDown")big='<svg viewBox="0 0 60 72" aria-hidden="true"><path d="M22 4 h16 v34 h15 L30 68 L7 38 h15 Z" fill="rgba(56,23,9,.92)"/></svg>';
+ else if(c.big==="arrowSwap")big='<svg viewBox="0 0 60 72" aria-hidden="true"><path d="M30 3 L47 22 H36 v14 H24 V22 H13 Z M30 69 L13 50 h11 V36 h12 v14 h11 Z" fill="rgba(56,23,9,.92)"/></svg>';
+ else big=esc(c.big);
+ var cornerCls="corner"+(c.corner.length>1?" sm":"");
+ return '<span class="corners"><span class="'+cornerCls+'">'+esc(c.corner)+'</span><span class="'+cornerCls+'">'+esc(c.corner)+'</span></span>'
+ +'<svg class="arc" viewBox="0 0 120 34" aria-hidden="true"><defs><path id="arc'+i+'" d="M6 32 Q60 -14 114 32" fill="none"/></defs>'
+ +'<text'+(c.en.length>9?' style="font-size:13px;letter-spacing:1px"':"")+'><textPath href="#arc'+i+'" startOffset="50%" text-anchor="middle">'+c.en+'</textPath></text></svg>'
+ +'<span class="mid"><span class="strip" aria-hidden="true">'+cells+'</span>'
+ +'<span class="big'+(c.big.length>1&&c.big.charAt(0)==="-"?" wide":"")+'">'+big+'</span></span>';
+}
+function cardBacksHtml(seat,count){
+ var sc=SEAT_CARD[seat%SEAT_CARD.length],bks="";
+ for(var k=0;k<count;k++)bks+='<span class="bk" style="--bb:'+sc.base+';--bd:'+sc.dark+';--bl:'+sc.light+'"></span>';
+ return '<span class="backs" aria-label="手牌 '+count+' 張">'+bks+'<span class="bk-n">× '+count+'</span></span>';
+}
 var BOT_NAMES=["海島客","椰子樹","浪花兒","火山君","貝殼妹","夕陽哥"];
 var DIFFS=[["easy","簡單"],["medium","中等"],["hard","困難"],["expert","專家"]];
 var PEER_PREFIX="tui-dao-ti-ji-";
@@ -758,7 +816,8 @@ function renderGame(){
   +'<div class="avatar" style="background:'+SEAT_COLORS[i]+';width:40px;height:40px;font-size:17px">'+esc(p.name.charAt(0))+'</div>'
   +'<div class="nm">'+esc(p.name)+(i===v.me?"（你）":"")+'</div>'
   +'<div class="score-pill"><small>總分</small> '+p.total+' <small>| 手牌</small> '+p.handCount+'</div></div>'
-  +'<div class="sub">'+st+(v.phase!=="play"?" · 本局 +"+p.roundScore+" 分":"")+'</div></div>';
+  +'<div class="sub">'+st+(v.phase!=="play"?" · 本局 +"+p.roundScore+" 分":"")
+  +(i!==v.me?'<br>手牌 '+cardBacksHtml(i,p.handCount):"")+'</div></div>';
  }).join("");
  /* 計分軌：START(0) 左下 → 沿左側上 → 頂部 → 沿右側下到 35（原版長板式） */
  var spotPos=function(n){
@@ -828,9 +887,12 @@ function renderGame(){
    var legal=myTurn&&legalTargets(card,v.board,v.cardsPlayed).length>0;
    var why="";
    if(myTurn&&!legal)why=card==="burn"&&v.cardsPlayed===0?"（第一張牌不能燃燒）":"（目前無合法目標）";
-   return '<button class="hcard'+(C.selCard===i?" sel":"")+'" style="background:linear-gradient(160deg,'+SEAT_COLORS[v.me]+',#263238)" '
+   var sc=SEAT_CARD[v.me%SEAT_CARD.length];
+   return '<button class="hcard'+(C.selCard===i?" sel":"")+'" style="--cb:'+sc.base+';--cd:'+sc.dark+';--cl:'+sc.light+'" '
+   +'aria-label="'+c.label+'：'+c.desc+why+'" '
    +(legal?'onclick="uiSelectCard('+i+')"':"disabled")+'>'
-   +'<span class="ci">'+c.icon+'</span><span class="ct">'+c.label+'</span><span class="cd">'+c.desc+why+'</span></button>';
+   +cardFaceHtml(card,i)
+   +'<span class="ct">'+c.label+'</span><span class="cd">'+c.desc+why+'</span></button>';
   }).join(""):'<p class="note">手牌打完了，等待本局結束。</p>';
  var resultHtml="";
  if(v.phase!=="play"){
