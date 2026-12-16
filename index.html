@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>推倒提基</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c2b33;--panel:#14424e;--panel2:#1a4f5c;--ink:#fdf6e3;--muted:#b9d6d2;--gold:#ffc94d;--coral:#ff7a59;--teal:#2ec4b6;--line:rgba(255,255,255,.14);--ok:#8be9c9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:"Noto Sans TC",system-ui,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#1b5a68 0%,var(--bg) 55%);color:var(--ink);min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none}
+input,select{font-family:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:14px 14px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+h1.title{font-size:clamp(38px,7vw,64px);font-weight:900;letter-spacing:.08em;margin:10px 0 2px;text-align:center;color:var(--gold);text-shadow:0 3px 0 #7a4d00,0 8px 24px rgba(0,0,0,.45)}
+.subtitle{text-align:center;color:var(--muted);margin:0 0 18px;font-size:15px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.home-grid{grid-template-columns:1fr}}
+.card h2{margin:0 0 12px;font-size:20px}
+label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+input.txt{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font-size:17px;min-height:48px}
+input.txt:focus{outline:2px solid var(--teal)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:64px;min-height:44px;padding:10px 8px;border-radius:999px;background:rgba(0,0,0,.28);color:var(--muted);font-size:15px;font-weight:700;border:2px solid transparent}
+.seg button.on{background:var(--gold);color:#4a2f00;border-color:#ffe1a0}
+.btn{display:block;width:100%;min-height:52px;padding:13px 16px;border-radius:999px;font-size:17px;font-weight:900;margin-top:14px;background:var(--coral);color:#fff;box-shadow:0 6px 0 #b34a30}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #b34a30}
+.btn.alt{background:var(--teal);color:#06302b;box-shadow:0 6px 0 #17897e}
+.btn.gold{background:var(--gold);color:#4a2f00;box-shadow:0 6px 0 #b98a1e}
+.btn.ghost{background:rgba(0,0,0,.3);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.err{background:rgba(255,82,82,.16);border:1px solid rgba(255,138,128,.5);color:#ffd9d4;border-radius:12px;padding:11px 14px;margin:14px 0;font-size:15px}
+.note{color:var(--muted);font-size:13.5px;line-height:1.65}
+.rules{margin-top:16px;line-height:1.75;font-size:15px}
+.rules h2{color:var(--gold)}
+.rules li{margin:4px 0}
+.tiki-strip{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+.room-code{font-size:clamp(34px,8vw,52px);font-weight:900;letter-spacing:.35em;text-align:center;color:var(--gold);margin:4px 0}
+.seat{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(0,0,0,.22);margin:8px 0;border:1px solid var(--line)}
+.avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff;flex:none;border:3px solid rgba(255,255,255,.85)}
+.seat .nm{font-weight:700;font-size:17px}
+.seat .st{font-size:13px;color:var(--muted)}
+.pill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(0,0,0,.35);color:var(--muted)}
+.pill.ok{background:rgba(46,196,182,.25);color:var(--ok)}
+.pill.warn{background:rgba(255,201,77,.22);color:var(--gold)}
+.count-big{text-align:center;font-size:30px;font-weight:900;color:var(--gold);margin:10px 0}
+.topbar{display:flex;gap:10px;align-items:stretch;margin-bottom:12px}
+.round-badge{background:#08222a;border:1px solid var(--line);border-radius:14px;padding:8px 16px;text-align:center;flex:none}
+.round-badge .r1{font-size:12px;color:var(--muted)}
+.round-badge .r2{font-size:26px;font-weight:900;line-height:1.1}
+.phase-bar{flex:1;background:linear-gradient(90deg,#0a3038,#12434f);border:1px solid var(--line);border-radius:14px;padding:10px 16px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.phase-bar .ph{font-size:19px;font-weight:900;color:var(--gold)}
+.phase-bar .ds{font-size:13.5px;color:var(--muted)}
+.game-grid{display:grid;grid-template-columns:236px 1fr 216px;gap:14px;align-items:start}
+.players{display:flex;flex-direction:column;gap:10px}
+.prow{background:rgba(0,0,0,.24);border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.prow.turn{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,201,77,.35),0 6px 18px rgba(0,0,0,.35)}
+.prow .top{display:flex;align-items:center;gap:10px}
+.prow .nm{font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .sub{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.5}
+.score-pill{margin-left:auto;background:#08222a;border-radius:999px;padding:5px 12px;font-weight:900;font-size:15px;white-space:nowrap}
+.score-pill small{color:var(--muted);font-weight:500}
+.board-card{background:linear-gradient(180deg,#17505e,#103a44);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.board-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.board-head .bt{font-weight:900;font-size:18px;color:var(--gold)}
+.msg{background:#fdf6e3;color:#33302a;border-radius:999px;padding:8px 16px;font-size:14.5px;font-weight:700;text-align:center;margin:0 auto 12px;max-width:640px}
+.rank-row{display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:14px;margin:5px 0;background:rgba(0,0,0,.2);border:2px solid transparent;min-height:56px;width:100%;text-align:left;color:var(--ink)}
+.rank-row:disabled{opacity:1;cursor:default}
+.rank-row.top3{background:rgba(255,201,77,.14)}
+.rank-row.legal{border-color:var(--teal);cursor:pointer}
+.rank-row.legal:hover{background:rgba(46,196,182,.18)}
+.rank-row.sel{border-color:var(--gold);background:rgba(255,201,77,.25)}
+.rank-num{width:38px;height:38px;border-radius:50%;background:#08222a;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;flex:none}
+.top3 .rank-num{background:var(--gold);color:#4a2f00}
+.tiki-name{font-weight:900;font-size:17px}
+.tiki-color{font-size:12.5px;color:var(--muted)}
+.mytag{margin-left:auto;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(255,122,89,.3);color:#ffd9cf;white-space:nowrap}
+.burn-zone{margin-top:12px;border:1.5px dashed rgba(255,122,89,.55);border-radius:14px;padding:10px 12px;background:rgba(80,25,10,.25)}
+.burn-zone .bz-t{font-weight:900;color:#ffb59d;font-size:14px;margin-bottom:6px}
+.burn-list{display:flex;gap:8px;flex-wrap:wrap}
+.burn-item{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.3);border-radius:999px;padding:4px 12px 4px 6px;font-size:13.5px;font-weight:700}
+.burn-item .fig{filter:grayscale(.4) brightness(.75);transform:rotate(14deg)}
+.actions{display:flex;flex-direction:column;gap:10px}
+.act-btn{min-height:64px;border-radius:999px;background:#fdf6e3;color:#33302a;font-weight:900;font-size:17px;padding:10px 16px;border:3px solid var(--gold);text-align:left;display:flex;align-items:center;gap:10px}
+.act-btn small{display:block;font-weight:500;font-size:12.5px;color:#6b6552}
+.act-btn:disabled{opacity:.45;cursor:not-allowed}
+.act-btn.main{background:var(--gold);color:#4a2f00;justify-content:center;text-align:center;font-size:19px}
+.act-btn.danger{background:rgba(0,0,0,.3);color:var(--ink);border-color:var(--line);justify-content:center;min-height:48px;font-size:15px}
+.act-ico{width:38px;height:38px;border-radius:10px;background:#5b3a8c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.bottom-area{margin-top:14px;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:20px;padding:14px}
+.bottom-head{font-weight:900;font-size:17px;margin-bottom:10px}
+.bottom-cols{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
+.target-card{background:linear-gradient(160deg,#3d2b63,#241743);border:2px solid #8e6fd8;border-radius:16px;padding:12px}
+.target-card .tc-t{font-weight:900;color:#d9c8ff;margin-bottom:8px;font-size:15px}
+.tgt-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border-radius:12px;padding:6px 10px;margin:6px 0}
+.tgt-row .ord{font-weight:900;color:var(--gold);font-size:14px;white-space:nowrap}
+.tgt-row .pts{margin-left:auto;font-size:12px;color:#d9c8ff;text-align:right;line-height:1.45}
+.hand{display:flex;gap:10px;flex-wrap:wrap}
+.hcard{width:118px;min-height:150px;border-radius:16px;padding:12px 10px;text-align:center;color:#fff;border:3px solid rgba(255,255,255,.75);display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.hcard .ci{font-size:34px;line-height:1}
+.hcard .ct{font-weight:900;font-size:17px}
+.hcard .cd{font-size:12px;line-height:1.5;opacity:.92}
+.hcard.sel{border-color:var(--gold);transform:translateY(-8px);box-shadow:0 14px 26px rgba(0,0,0,.45)}
+.hcard:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.log{margin-top:14px;background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:16px;padding:12px 16px;font-size:14px;line-height:1.8;max-height:190px;overflow:auto}
+.log .lt{font-weight:900;color:var(--gold)}
+.notes{margin-top:14px;background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.notes summary{cursor:pointer;font-weight:900;color:var(--gold);min-height:36px;display:flex;align-items:center}
+.note-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}
+.note-item{display:flex;align-items:center;gap:8px;font-size:14px}
+.note-item select{flex:1;min-height:40px;border-radius:10px;background:#0a3038;color:var(--ink);border:1px solid var(--line);padding:6px}
+.result-table{width:100%;border-collapse:collapse;font-size:15px}
+.result-table th,.result-table td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.result-table th{color:var(--muted);font-size:13px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+.modal{background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:22px;max-width:420px;width:100%}
+.modal h3{margin:0 0 10px;font-size:20px}
+.modal .row{display:flex;gap:10px}
+.modal .row .btn{flex:1}
+@media(max-width:980px){
+ .game-grid{grid-template-columns:1fr}
+ .players{flex-direction:row;flex-wrap:wrap}
+ .prow{flex:1 1 42%;min-width:0;padding:8px 10px}
+ .score-pill{font-size:12.5px;padding:4px 8px}
+ .prow .nm{font-size:14px}
+ .actions{flex-direction:row;flex-wrap:wrap}
+ .actions .act-btn{flex:1 1 140px}
+ .bottom-cols{grid-template-columns:1fr}
+ .hcard{width:calc(33.333% - 8px);min-width:96px;min-height:138px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+"use strict";
+var TIKIS=[
+ {id:0,name:"Huhu",color:"黃色",hex:"#f2c230",dark:"#8a6d00"},
+ {id:1,name:"Nui",color:"綠色",hex:"#43a047",dark:"#1b5e20"},
+ {id:2,name:"Kapu",color:"粉紅色",hex:"#f48fb1",dark:"#ad1457"},
+ {id:3,name:"Akamai",color:"橘色",hex:"#fb8c00",dark:"#bf360c"},
+ {id:4,name:"Eepo",color:"棕色",hex:"#8d5a2b",dark:"#4e2c0e"},
+ {id:5,name:"Nani",color:"紅色",hex:"#e53935",dark:"#7f1010"},
+ {id:6,name:"Hookipa",color:"灰色",hex:"#9e9e9e",dark:"#424242"},
+ {id:7,name:"Wikiwiki",color:"淺藍色",hex:"#4fc3f7",dark:"#01579b"},
+ {id:8,name:"Lokahi",color:"紫色",hex:"#8e24aa",dark:"#4a148c"}
+];
+var CARDS={
+ up1:{label:"上移 1",icon:"↑",desc:"選一座提基，往上移 1 格"},
+ up2:{label:"上移 2",icon:"⇑",desc:"選一座提基，往上移 2 格"},
+ up3:{label:"上移 3",icon:"⤒",desc:"選一座提基，往上移 3 格"},
+ bottom:{label:"推到底",icon:"⇓",desc:"選一座提基，移到最底下"},
+ burn:{label:"燃燒推倒",icon:"🔥",desc:"推倒最底下的提基（全場第一張牌不能用）"},
+ push2:{label:"下推 2",icon:"↓",desc:"選一座提基，往下推 2 格（進階變體）"},
+ swap:{label:"相鄰交換",icon:"⇅",desc:"選一座提基，與下方相鄰的交換（進階變體）"}
+};
+var SEAT_COLORS=["#e53935","#1e88e5","#43a047","#fb8c00"];
+var BOT_NAMES=["海島客","椰子樹","浪花兒","火山君","貝殼妹","夕陽哥"];
+var DIFFS=[["easy","簡單"],["medium","中等"],["hard","困難"],["expert","專家"]];
+var PEER_PREFIX="tui-dao-ti-ji-";
+function diffLabel(d){for(var i=0;i<DIFFS.length;i++)if(DIFFS[i][0]===d)return DIFFS[i][1];return d;}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function tikiFig(t,size){
+ return '<svg class="fig" width="'+size+'" height="'+size+'" viewBox="0 0 64 64" aria-hidden="true">'
+ +'<path d="M14 12 L24 3 L32 11 L40 3 L50 12 L47 20 L17 20 Z" fill="'+t.dark+'"/>'
+ +'<rect x="15" y="18" width="34" height="40" rx="9" fill="'+t.hex+'"/>'
+ +'<rect x="15" y="18" width="34" height="9" rx="4" fill="'+t.dark+'" opacity=".55"/>'
+ +'<circle cx="25" cy="36" r="4.4" fill="#fff"/><circle cx="39" cy="36" r="4.4" fill="#fff"/>'
+ +'<circle cx="25" cy="36.6" r="2.1" fill="#263238"/><circle cx="39" cy="36.6" r="2.1" fill="#263238"/>'
+ +'<path d="M23 48 Q32 54 41 48 L41 52 Q32 58 23 52 Z" fill="'+t.dark+'"/>'
+ +'<path d="M19 44 l4 3 l-4 3 M45 44 l-4 3 l4 3" stroke="'+t.dark+'" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+ +'</svg>';
+}
+function deckFor(pc,variant){
+ var d=pc===2?["up1","up1","up2","up3","bottom","burn","burn"]:["up1","up2","up3","bottom","burn","burn"];
+ if(variant)d=d.concat(["push2","swap"]);
+ return shuffle(d);
+}
+function legalTargets(card,board,cardsPlayed){
+ var n=board.length,out=[],i;
+ if(card==="burn"){ if(cardsPlayed>0&&n>0)out.push(board[n-1]); return out; }
+ for(i=0;i<n;i++){
+  if(card==="up1"&&i>=1)out.push(board[i]);
+  else if(card==="up2"&&i>=2)out.push(board[i]);
+  else if(card==="up3"&&i>=3)out.push(board[i]);
+  else if(card==="bottom"&&i<n-1)out.push(board[i]);
+  else if(card==="push2"&&i<=n-3)out.push(board[i]);
+  else if(card==="swap"&&n>=2)out.push(board[i]);
+ }
+ return out;
+}
+function applyMove(board,burned,card,tikiId){
+ var b=board.slice(),bn=burned.slice(),i=b.indexOf(tikiId);
+ if(i<0)return null;
+ if(card==="burn"){ if(i!==b.length-1)return null; b.splice(i,1); bn.push(tikiId); }
+ else if(card==="up1"||card==="up2"||card==="up3"){
+  var up=card==="up1"?1:card==="up2"?2:3; if(i<up)return null;
+  b.splice(i,1); b.splice(i-up,0,tikiId);
+ }else if(card==="bottom"){ if(i===b.length-1)return null; b.splice(i,1); b.push(tikiId); }
+ else if(card==="push2"){ if(i>b.length-3)return null; b.splice(i,1); b.splice(i+2,0,tikiId); }
+ else if(card==="swap"){ if(b.length<2)return null; var j=i===b.length-1?i-1:i; var t=b[j];b[j]=b[j+1];b[j+1]=t; }
+ else return null;
+ return {board:b,burned:bn};
+}
+function scoreTargets(target,board){
+ var pts=[0,0,0],i,r;
+ var table=[[9,5,2],[5,5,2],[2,2,2]];
+ for(i=0;i<3;i++){ r=board.indexOf(target[i]); if(r>=0&&r<3)pts[i]=table[i][r]; }
+ return {each:pts,total:pts[0]+pts[1]+pts[2]};
+}
+var POT=[[9,5,2,1.4,0.8,0.45,0.25,0.12,0.05],[5,5,2,1.3,0.75,0.4,0.22,0.1,0.04],[2,2,2,1.1,0.6,0.35,0.18,0.08,0.03]];
+function evalBoard(board,burned,target,exact){
+ var v=0,i,r;
+ for(i=0;i<3;i++){
+  if(burned.indexOf(target[i])>=0){v-=exact?0:(3-i);continue;}
+  r=board.indexOf(target[i]); if(r<0)continue;
+  v+=exact?(r<3?[[9,5,2],[5,5,2],[2,2,2]][i][r]:0):POT[i][Math.min(r,8)];
+ }
+ return v;
+}
+function botChoose(hand,board,burned,target,cardsPlayed,difficulty,cardsLeftTotal){
+ var moves=[],ci,ti;
+ for(ci=0;ci<hand.length;ci++){
+  var tg=legalTargets(hand[ci],board,cardsPlayed);
+  for(ti=0;ti<tg.length;ti++)moves.push({cardIdx:ci,card:hand[ci],tiki:tg[ti]});
+ }
+ if(!moves.length)return null;
+ if(difficulty==="easy"&&Math.random()<0.7)return moves[Math.floor(Math.random()*moves.length)];
+ var noise=difficulty==="easy"?4:difficulty==="medium"?2.4:difficulty==="hard"?0.8:0.15;
+ var exact=(difficulty==="expert"&&cardsLeftTotal<=6)||board.length<=4;
+ var best=null,bestV=-1e9;
+ for(var m=0;m<moves.length;m++){
+  var res=applyMove(board,burned,moves[m].card,moves[m].tiki); if(!res)continue;
+  var v=evalBoard(res.board,res.burned,target,exact);
+  if(moves[m].card==="burn"&&target.indexOf(moves[m].tiki)<0)v+=difficulty==="expert"?0.45:difficulty==="hard"?0.25:0.05;
+  if(moves[m].card==="burn"&&board.length>6&&(difficulty==="hard"||difficulty==="expert"))v-=0.3;
+  v+=(Math.random()-0.5)*2*noise;
+  if(v>bestV){bestV=v;best=moves[m];}
+ }
+ return best;
+}
+/* ===== 狀態 ===== */
+var C={screen:"home",name:"",code:"",joinCode:"",error:"",busy:false,isHost:false,mySeat:-1,peer:null,conn:null,
+ home:{pc:4,diff:"medium",variant:false},room:null,view:null,selCard:-1,selTiki:-1,notes:{},modal:null,solo:false};
+var H=null; /* 房主權威狀態 */
+var conns={}; /* peerId -> conn */
+var botTimer=null,countTimer=null;
+function makeCode(){var s="ABCDEFGHJKMNPQRSTUVWXYZ23456789",o="";for(var i=0;i<5;i++)o+=s[Math.floor(Math.random()*s.length)];return o;}
+function newHost(code,settings,solo){
+ return {code:code,settings:settings,solo:!!solo,started:false,countdown:0,
+  seats:[],G:null};
+}
+function seatObj(name,isBot){return {name:name,isBot:!!isBot,ready:false,connected:true,peerId:null,control:isBot?"bot":"human"};}
+function resetSeatsKeepHumans(){
+ var humans=H.seats.filter(function(s){return s&&!s.isBot;});
+ H.seats=[];
+ for(var i=0;i<H.settings.pc;i++)H.seats.push(humans[i]||null);
+ H.seats.forEach(function(s){if(s)s.ready=false;});
+}
+function roomView(){
+ return {code:H.code,settings:H.settings,countdown:H.countdown,started:H.started,
+  seats:H.seats.map(function(s){
+   if(!s)return H.settings.botFill?{name:"機器人補位",isBot:true,ready:true,connected:true,empty:true}:null;
+   return {name:s.name,isBot:s.isBot,ready:s.ready,connected:s.connected};
+  })};
+}
+function broadcastRoom(){
+ var rv=roomView();
+ H.seats.forEach(function(s,i){
+  if(s&&!s.isBot&&s.peerId&&conns[s.peerId]){try{conns[s.peerId].send({t:"room",room:rv,seat:i});}catch(e){}}
+ });
+ if(C.isHost){C.room=rv;}
+}
+function stopCountdown(){if(countTimer){clearInterval(countTimer);countTimer=null;}if(H)H.countdown=0;}
+function checkReady(){
+ if(!H||H.started)return;
+ var filled=H.seats.every(function(s){return s||H.settings.botFill;});
+ var humans=H.seats.filter(function(s){return s&&!s.isBot;});
+ var allReady=humans.length>0&&humans.every(function(s){return s.ready&&s.connected;});
+ if(filled&&allReady){
+  if(countTimer)return;
+  H.countdown=3;broadcastRoom();render();
+  countTimer=setInterval(function(){
+   H.countdown--;
+   if(H.countdown<=0){stopCountdown();startGame();}
+   else{broadcastRoom();render();}
+  },1000);
+ }else{
+  if(countTimer){stopCountdown();broadcastRoom();}
+ }
+}
+/* ===== 開局與回合（房主） ===== */
+function startGame(){
+ stopCountdown();
+ var names=shuffle(BOT_NAMES.slice()),bi=0;
+ H.seats=H.seats.map(function(s){
+  if(s)return s;
+  var b=seatObj(names[bi++%names.length]+"（機器人）",true);b.ready=true;return b;
+ });
+ var pc=H.settings.pc;
+ H.G={round:1,totalRounds:pc===2?4:pc,phase:"play",board:[],burned:[],turn:0,startPlayer:Math.floor(Math.random()*pc),
+  cardsPlayed:0,log:[],lastMsg:"",players:H.seats.map(function(s){return {total:0,hand:[],target:[],roundScore:0,each:[0,0,0]};})};
+ H.started=true;
+ setupRound();
+ broadcastAll();
+ scheduleBot();
+}
+function setupRound(){
+ var G=H.G,pc=H.settings.pc;
+ G.board=shuffle([0,1,2,3,4,5,6,7,8]); /* 網頁版簡化：隨機排列（原版三組相鄰隨機） */
+ G.burned=[];G.cardsPlayed=0;G.phase="play";
+ G.turn=(G.startPlayer+G.round-1)%pc;
+ for(var i=0;i<pc;i++){
+  G.players[i].hand=deckFor(pc,H.settings.variant);
+  G.players[i].target=shuffle([0,1,2,3,4,5,6,7,8]).slice(0,3); /* 網頁版：隨機生成目標牌 */
+  G.players[i].roundScore=0;G.players[i].each=[0,0,0];
+ }
+ G.lastMsg="第 "+G.round+" / "+G.totalRounds+" 局開始，"+H.seats[G.turn].name+" 先出牌。全場第一張牌不能燃燒推倒。";
+ G.log.unshift(G.lastMsg);
+}
+function cardsLeftTotal(){return H.G.players.reduce(function(a,p){return a+p.hand.length;},0);}
+function doPlay(seat,cardIdx,tikiId){
+ var G=H.G;
+ if(!G||G.phase!=="play"||seat!==G.turn)return false;
+ var p=G.players[seat];
+ if(cardIdx<0||cardIdx>=p.hand.length)return false;
+ var card=p.hand[cardIdx];
+ if(legalTargets(card,G.board,G.cardsPlayed).indexOf(tikiId)<0)return false;
+ var res=applyMove(G.board,G.burned,card,tikiId);
+ if(!res)return false;
+ p.hand.splice(cardIdx,1);
+ G.board=res.board;G.burned=res.burned;G.cardsPlayed++;
+ var t=TIKIS[tikiId],who=H.seats[seat].name,msg="";
+ if(card==="burn")msg=who+" 燃燒推倒了 "+t.name+"（"+t.color+"）！";
+ else if(card==="bottom")msg=who+" 把 "+t.name+"（"+t.color+"）推到最底下。";
+ else if(card==="swap")msg=who+" 讓 "+t.name+"（"+t.color+"）與相鄰提基交換。";
+ else if(card==="push2")msg=who+" 把 "+t.name+"（"+t.color+"）往下推 2 格。";
+ else msg=who+" 把 "+t.name+"（"+t.color+"）往上移 "+card.slice(2)+" 格。";
+ G.lastMsg=msg;G.log.unshift(msg);
+ if(G.board.length<=3){endRound("場上只剩 3 座提基，本局結束！");return true;}
+ if(cardsLeftTotal()===0){endRound("所有人的手牌都打完了，本局結束！");return true;}
+ var pc=H.settings.pc,next=G.turn,guard=0;
+ do{next=(next+1)%pc;guard++;}while(G.players[next].hand.length===0&&guard<=pc);
+ G.turn=next;
+ return true;
+}
+function endRound(reason){
+ var G=H.G;
+ G.phase=G.round>=G.totalRounds?"gameEnd":"roundEnd";
+ for(var i=0;i<G.players.length;i++){
+  var s=scoreTargets(G.players[i].target,G.board);
+  G.players[i].each=s.each;G.players[i].roundScore=s.total;G.players[i].total+=s.total;
+ }
+ G.lastMsg=reason+" 公開所有人的目標牌結算。";
+ G.log.unshift(G.lastMsg);
+}
+function nextRound(){
+ var G=H.G;
+ if(G.phase!=="roundEnd")return;
+ G.round++;setupRound();broadcastAll();scheduleBot();
+}
+function scheduleBot(){
+ clearTimeout(botTimer);
+ if(!H||!H.G||H.G.phase!=="play")return;
+ var seat=H.G.turn;
+ if(H.seats[seat].control!=="bot")return;
+ botTimer=setTimeout(function(){
+  if(!H||!H.G||H.G.phase!=="play"||H.G.turn!==seat)return;
+  var p=H.G.players[seat];
+  var mv=botChoose(p.hand,H.G.board,H.G.burned,p.target,H.G.cardsPlayed,H.settings.diff,cardsLeftTotal());
+  if(mv){doPlay(seat,mv.cardIdx,mv.tiki);}
+  else if(p.hand.length){ /* 無合法目標時棄一張，避免卡死 */
+   var c=p.hand.shift();H.G.cardsPlayed++;
+   H.G.lastMsg=H.seats[seat].name+" 無法打出「"+CARDS[c].label+"」，棄掉這張牌。";
+   H.G.log.unshift(H.G.lastMsg);
+   if(cardsLeftTotal()===0)endRound("所有人的手牌都打完了，本局結束！");
+   else{var pc=H.settings.pc,nx=seat,g=0;do{nx=(nx+1)%pc;g++;}while(H.G.players[nx].hand.length===0&&g<=pc);H.G.turn=nx;}
+  }
+  broadcastAll();scheduleBot();
+ },750);
+}
+function viewFor(seat){
+ var G=H.G,reveal=G.phase!=="play";
+ return {settings:H.settings,round:G.round,totalRounds:G.totalRounds,phase:G.phase,
+  board:G.board.slice(),burned:G.burned.slice(),turn:G.turn,cardsPlayed:G.cardsPlayed,
+  lastMsg:G.lastMsg,log:G.log.slice(0,30),me:seat,
+  myHand:G.players[seat].hand.slice(),myTarget:G.players[seat].target.slice(),
+  players:H.seats.map(function(s,i){return {name:s.name,isBot:s.isBot,connected:s.connected,control:s.control,
+   total:G.players[i].total,handCount:G.players[i].hand.length,roundScore:G.players[i].roundScore,
+   each:G.players[i].each,target:(reveal||i===seat)?G.players[i].target.slice():null};})};
+}
+function broadcastAll(){
+ if(!H||!H.G)return;
+ H.seats.forEach(function(s,i){
+  if(s&&!s.isBot&&s.peerId&&conns[s.peerId]){try{conns[s.peerId].send({t:"view",view:viewFor(i)});}catch(e){}}
+ });
+ if(C.isHost&&C.mySeat>=0){C.view=viewFor(C.mySeat);}
+ render();
+}
+function hostHandle(seat,d){
+ if(!d||!d.t)return;
+ if(d.t==="ready"&&!H.started){
+  if(H.seats[seat]){H.seats[seat].ready=!!d.ready;broadcastRoom();checkReady();render();}
+ }else if(d.t==="play"){
+  if(doPlay(seat,d.cardIdx,d.tiki)){broadcastAll();scheduleBot();}
+ }else if(d.t==="next"){
+  if(seat===0)nextRound();
+ }else if(d.t==="again"){
+  if(seat===0&&H.G&&H.G.phase==="gameEnd"){
+   H.started=false;H.G=null;
+   H.seats=H.seats.map(function(s){return s&&s.isBot?null:s;});
+   resetSeatsKeepHumans();broadcastRoom();
+   H.seats.forEach(function(s,i){if(s&&s.peerId&&conns[s.peerId]){try{conns[s.peerId].send({t:"room",room:roomView(),seat:i});}catch(e){}}});
+   C.screen="room";C.view=null;render();
+  }
+ }
+}
+/* ===== 連線 ===== */
+function cleanupPeer(){try{if(C.peer)C.peer.destroy();}catch(e){}C.peer=null;C.conn=null;conns={};}
+function leaveToHome(msg){
+ clearTimeout(botTimer);stopCountdown();cleanupPeer();
+ H=null;C.screen="home";C.room=null;C.view=null;C.isHost=false;C.mySeat=-1;C.solo=false;
+ C.selCard=-1;C.selTiki=-1;C.modal=null;C.busy=false;C.error=msg||"";
+ render();
+}
+function myName(){
+ var el=document.getElementById("nameInput");
+ var n=el?el.value.trim():C.name;
+ if(!n)n="玩家"+Math.floor(10+Math.random()*90);
+ C.name=n;return n;
+}
+function uiCreate(){
+ var name=myName();
+ if(typeof Peer==="undefined"){C.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
+ cleanupPeer();C.busy=true;C.error="";render();
+ tryHost(name,makeCode(),0);
+}
+function tryHost(name,code,attempt){
+ var peer=new Peer(PEER_PREFIX+code.toLowerCase());C.peer=peer;
+ peer.on("open",function(){
+  H=newHost(code,{pc:C.home.pc,diff:C.home.diff,variant:C.home.variant,botFill:true},false);
+  H.seats=[seatObj(name,false)];resetSeatsKeepHumans();
+  C.isHost=true;C.mySeat=0;C.code=code;C.screen="room";C.busy=false;C.solo=false;
+  C.room=roomView();render();
+ });
+ peer.on("connection",function(conn){
+  conn.on("data",function(d){hostOnData(conn,d);});
+  conn.on("close",function(){hostOnClose(conn);});
+  conn.on("error",function(){hostOnClose(conn);});
+ });
+ peer.on("error",function(err){
+  if(err&&err.type==="unavailable-id"&&attempt<5){try{peer.destroy();}catch(e){}tryHost(name,makeCode(),attempt+1);return;}
+  if(!H){C.busy=false;C.error="建立房間失敗，請檢查網路後再試一次。";cleanupPeer();render();}
+ });
+}
+function hostOnData(conn,d){
+ if(!H||!d)return;
+ if(d.t==="join"){
+  var name=String(d.name||"").trim().slice(0,12)||"玩家";
+  /* 同名重連 */
+  for(var i=0;i<H.seats.length;i++){
+   var s=H.seats[i];
+   if(s&&!s.isBot&&s.name===name&&!s.connected){
+    s.connected=true;s.peerId=conn.peer;s.control="human";conns[conn.peer]=conn;
+    try{conn.send({t:"joined",seat:i,code:H.code});}catch(e){}
+    if(H.started&&H.G){try{conn.send({t:"view",view:viewFor(i)});}catch(e){}broadcastAll();}
+    else{broadcastRoom();checkReady();render();}
+    return;
+   }
+  }
+  if(H.started){try{conn.send({t:"reject",msg:"遊戲已經開始了。如果是斷線重連，請用原本的名字加入。"});}catch(e){}return;}
+  if(H.seats.some(function(s){return s&&s.name===name;})){
+   try{conn.send({t:"reject",msg:"這個名字已經有人用了，請換一個名字。"});}catch(e){}return;
+  }
+  var idx=H.seats.indexOf(null);
+  if(idx<0){try{conn.send({t:"reject",msg:"房間已經滿了。"});}catch(e){}return;}
+  var ns=seatObj(name,false);ns.peerId=conn.peer;H.seats[idx]=ns;conns[conn.peer]=conn;
+  stopCountdown();
+  try{conn.send({t:"joined",seat:idx,code:H.code});}catch(e){}
+  broadcastRoom();checkReady();render();
+  return;
+ }
+ var seat=-1;
+ H.seats.forEach(function(s,i){if(s&&s.peerId===conn.peer)seat=i;});
+ if(seat>=0)hostHandle(seat,d);
+}
+function hostOnClose(conn){
+ if(!H)return;
+ delete conns[conn.peer];
+ var changed=false;
+ H.seats.forEach(function(s,i){
+  if(s&&s.peerId===conn.peer){
+   s.connected=false;s.peerId=null;changed=true;
+   if(H.started){s.control="bot";} /* 斷線由機器人接手 */
+   else{H.seats[i]=null;stopCountdown();}
+  }
+ });
+ if(changed){
+  if(H.started&&H.G){broadcastAll();scheduleBot();}
+  else{broadcastRoom();checkReady();render();}
+ }
+}
+function uiJoin(){
+ var name=myName();
+ var el=document.getElementById("codeInput");
+ var code=(el?el.value:"").trim().toUpperCase();
+ if(code.length<4){C.error="請輸入房間碼。";render();return;}
+ if(typeof Peer==="undefined"){C.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
+ cleanupPeer();C.busy=true;C.error="";C.joinCode=code;render();
+ var peer=new Peer();C.peer=peer;
+ var done=false;
+ var timer=setTimeout(function(){
+  if(done)return;done=true;C.busy=false;
+  C.error="找不到這個房間，請確認房間碼是否正確，房主的頁面也要保持開啟。";
+  cleanupPeer();render();
+ },9000);
+ peer.on("open",function(){
+  var conn=peer.connect(PEER_PREFIX+code.toLowerCase(),{reliable:true});C.conn=conn;
+  conn.on("open",function(){try{conn.send({t:"join",name:name});}catch(e){}});
+  conn.on("data",function(d){
+   if(!d)return;
+   if(d.t==="joined"){done=true;clearTimeout(timer);C.busy=false;C.isHost=false;C.mySeat=d.seat;C.code=d.code;C.screen="room";render();}
+   else if(d.t==="reject"){done=true;clearTimeout(timer);C.busy=false;C.error=d.msg;cleanupPeer();render();}
+   else if(d.t==="room"){C.room=d.room;if(typeof d.seat==="number")C.mySeat=d.seat;if(C.screen!=="game")C.screen="room";render();}
+   else if(d.t==="view"){C.view=d.view;C.screen="game";C.selCard=-1;C.selTiki=-1;render();}
+  });
+  conn.on("close",function(){
+   if(C.screen==="game"||C.screen==="room")leaveToHome("與房主的連線已中斷。房主頁面關閉或網路不穩時會發生，請用同名重新加入房間。");
+  });
+  conn.on("error",function(){
+   if(!done){done=true;clearTimeout(timer);C.busy=false;C.error="找不到這個房間，請確認房間碼是否正確。";cleanupPeer();render();}
+  });
+ });
+ peer.on("error",function(err){
+  if(done)return;
+  if(err&&err.type==="peer-unavailable"){
+   done=true;clearTimeout(timer);C.busy=false;
+   C.error="找不到這個房間，請確認房間碼是否正確，房主的頁面也要保持開啟。";
+   cleanupPeer();render();
+  }
+ });
+}
+function uiSolo(){
+ var name=myName();
+ cleanupPeer();
+ H=newHost("SOLO",{pc:C.home.pc,diff:C.home.diff,variant:C.home.variant,botFill:true},true);
+ H.seats=[seatObj(name,false)];resetSeatsKeepHumans();
+ C.isHost=true;C.mySeat=0;C.solo=true;C.code="";C.error="";
+ startGame();C.screen="game";render();
+}
+/* ===== 介面動作 ===== */
+function setHome(k,v){C.home[k]=v;render();}
+function sendAction(d){
+ if(C.isHost)hostHandle(C.mySeat,d);
+ else if(C.conn){try{C.conn.send(d);}catch(e){}}
+}
+function uiReady(ready){sendAction({t:"ready",ready:ready});}
+function hostSet(k,v){
+ if(!C.isHost||!H||H.started)return;
+ H.settings[k]=v;stopCountdown();
+ if(k==="pc")resetSeatsKeepHumans();
+ else H.seats.forEach(function(s){if(s)s.ready=false;});
+ broadcastRoom();render();
+}
+function uiSelectCard(i){
+ if(!C.view||C.view.phase!=="play"||C.view.turn!==C.view.me)return;
+ if(C.selCard===i){C.selCard=-1;C.selTiki=-1;}
+ else{
+  C.selCard=i;
+  var tg=legalTargets(C.view.myHand[i],C.view.board,C.view.cardsPlayed);
+  C.selTiki=tg.length===1?tg[0]:-1;
+ }
+ render();
+}
+function uiSelectTiki(id){
+ if(C.selCard<0||!C.view)return;
+ var tg=legalTargets(C.view.myHand[C.selCard],C.view.board,C.view.cardsPlayed);
+ if(tg.indexOf(id)<0)return;
+ C.selTiki=id;render();
+}
+function uiPlay(){
+ if(C.selCard<0||C.selTiki<0)return;
+ var ci=C.selCard,t=C.selTiki;C.selCard=-1;C.selTiki=-1;
+ sendAction({t:"play",cardIdx:ci,tiki:t});
+ if(!C.isHost)render();
+}
+function uiCancelSel(){C.selCard=-1;C.selTiki=-1;render();}
+function uiNext(){sendAction({t:"next"});}
+function uiAgain(){
+ if(C.solo){uiSolo();return;}
+ sendAction({t:"again"});
+}
+function uiModal(kind){C.modal=kind;render();}
+function uiConfirmLeave(){leaveToHome("");}
+function uiNote(tikiId,val){C.notes[tikiId]=val;}
+/* ===== 畫面 ===== */
+function segHtml(current,options,fn){
+ return '<div class="seg">'+options.map(function(o){
+  return '<button class="'+(String(current)===String(o[0])?"on":"")+'" onclick="'+fn+'(\''+o[0]+'\')">'+o[1]+'</button>';
+ }).join("")+'</div>';
+}
+function diffSeg(current,fn){return segHtml(current,DIFFS,fn);}
+function rulesHtml(){
+ return '<div class="card rules"><h2>遊戲規則</h2><ul>'
+ +'<li>2～4 人。9 座提基各一種顏色，隨機排成第 1～9 名的直列（網頁版簡化：直接隨機排列；原版是三組相鄰隨機）。</li>'
+ +'<li>每人有一張秘密目標牌，上面有 3 座目標提基（網頁版隨機生成），只有自己看得到，結算時公開。</li>'
+ +'<li>行動牌：3～4 人每人 6 張（上移 1／2／3 各 1、推到底 1、燃燒推倒 2）；2 人每人 7 張（上移 1 有 2 張，其餘相同）。輪流打 1 張，不補牌。</li>'
+ +'<li>上移要恰好移動格數，上方格數不足不能打；推到底把一座提基移到最底下（已在最底下不能選，網頁版假設）；燃燒推倒只能移除最底下的提基，而且全場第一張牌不能燃燒。</li>'
+ +'<li>場上只剩 3 座提基時立即結束；或所有手牌打完也結束。</li>'
+ +'<li>計分只看前 3 名：目標 1 在第 1／2／3 名得 9／5／2 分；目標 2 在第 1／2／3 名得 5／5／2 分；目標 3 只要在前 3 名得 2 分。其餘 0 分。</li>'
+ +'<li>總局數等於人數（2 人打 4 局），起始玩家每局輪替（網頁版假設）。總分最高獲勝，平手並列。</li>'
+ +'<li>進階變體（房主可開）：每人多「下推 2」和「相鄰交換」各 1 張。相鄰交換點一座提基，與它下方相鄰的交換（最底下則與上方交換）。</li>'
+ +'</ul></div>';
+}
+function renderHome(){
+ var h=C.home;
+ var strip=TIKIS.map(function(t){return tikiFig(t,44);}).join("");
+ return '<h1 class="title">推倒提基</h1>'
+ +'<p class="subtitle">把你的秘密目標提基推上前三名，把別人的推到底、燒掉！2～4 人多人連線</p>'
+ +'<div class="tiki-strip">'+strip+'</div>'
+ +(C.error?'<div class="err">'+esc(C.error)+'</div>':"")
+ +'<div class="home-grid">'
+ +'<div class="card"><h2>建立房間</h2>'
+ +'<label class="f">你的名字</label><input class="txt" id="nameInput" maxlength="12" placeholder="輸入名字" value="'+esc(C.name)+'">'
+ +'<label class="f">遊玩人數</label>'+segHtml(h.pc,[[2,"2 人"],[3,"3 人"],[4,"4 人"]],"setHomePc")
+ +'<label class="f">機器人難度</label>'+diffSeg(h.diff,"setHomeDiff")
+ +'<label class="f">進階變體（下推 2＋相鄰交換）</label>'+segHtml(h.variant?"on":"off",[["off","關閉"],["on","開啟"]],"setHomeVar")
+ +'<button class="btn" onclick="uiCreate()" '+(C.busy?"disabled":"")+'>'+(C.busy?"建立中…":"建立房間")+'</button>'
+ +'<p class="note">朋友輸入房間碼就能加入，免帳號。房主的頁面在遊戲中要保持開啟。空位可由機器人補位。</p></div>'
+ +'<div class="card"><h2>加入房間／快速單人</h2>'
+ +'<label class="f">房間碼</label><input class="txt" id="codeInput" maxlength="8" placeholder="輸入朋友給的房間碼" value="'+esc(C.joinCode)+'" style="text-transform:uppercase">'
+ +'<button class="btn alt" onclick="uiJoin()" '+(C.busy?"disabled":"")+'>'+(C.busy?"加入中…":"加入房間")+'</button>'
+ +'<button class="btn gold" onclick="uiSolo()">快速單人測試（機器人補滿）</button>'
+ +'<p class="note">快速單人會用左邊選的人數、難度與變體，立刻和機器人開打。斷線後用同一個名字和房間碼可回到自己的座位。</p></div>'
+ +'</div>'+rulesHtml();
+}
+function setHomePc(v){C.home.pc=parseInt(v,10);render();}
+function setHomeDiff(v){C.home.diff=v;render();}
+function setHomeVar(v){C.home.variant=v==="on";render();}
+function renderRoom(){
+ var r=C.room;if(!r)return renderHome();
+ var me=r.seats[C.mySeat];
+ var seatsHtml=r.seats.map(function(s,i){
+  if(!s)return '<div class="seat"><div class="avatar" style="background:#546e7a">？</div><div><div class="nm">等待加入…</div><div class="st">把房間碼告訴朋友</div></div></div>';
+  var st=s.empty?"空位，開局時機器人補上":(!s.connected?"已斷線":(s.ready?"已準備":"尚未準備"));
+  return '<div class="seat"><div class="avatar" style="background:'+SEAT_COLORS[i]+'">'+esc(s.name.charAt(0))+'</div>'
+  +'<div style="min-width:0"><div class="nm">'+esc(s.name)+(i===C.mySeat?"（你）":"")+(i===0?" · 房主":"")+'</div><div class="st">'+st+'</div></div>'
+  +'<span class="pill '+(s.ready?"ok":"warn")+'" style="margin-left:auto">'+(s.ready?"已準備":"未準備")+'</span></div>';
+ }).join("");
+ var hostCtl="";
+ if(C.isHost){
+  hostCtl='<label class="f">遊玩人數（變更會重置準備）</label>'+segHtml(r.settings.pc,[[2,"2 人"],[3,"3 人"],[4,"4 人"]],"hostSetPc")
+  +'<label class="f">機器人難度</label>'+diffSeg(r.settings.diff,"hostSetDiff")
+  +'<label class="f">進階變體（下推 2＋相鄰交換）</label>'+segHtml(r.settings.variant?"on":"off",[["off","關閉"],["on","開啟"]],"hostSetVar")
+  +'<label class="f">空位機器人補位</label>'+segHtml(r.settings.botFill?"on":"off",[["on","開啟"],["off","關閉"]],"hostSetFill");
+ }else{
+  hostCtl='<p class="note">'+r.settings.pc+' 人 · 機器人難度：'+diffLabel(r.settings.diff)+' · 進階變體：'+(r.settings.variant?"開":"關")+' · 空位補位：'+(r.settings.botFill?"開":"關")+'</p>';
+ }
+ return '<h1 class="title" style="font-size:40px">推倒提基</h1>'
+ +'<div class="card" style="max-width:680px;margin:0 auto"><h2 style="text-align:center">房間碼</h2>'
+ +'<div class="room-code">'+esc(r.code)+'</div>'
+ +'<p class="note" style="text-align:center">朋友開這個網頁、輸入房間碼就能加入。房主頁面要保持開啟。</p>'
+ +seatsHtml+hostCtl
+ +(r.countdown>0?'<div class="count-big">'+r.countdown+' 秒後開始…</div>':"")
+ +(me&&me.ready
+   ?'<button class="btn ghost" onclick="uiReady(false)">取消準備</button>'
+   :'<button class="btn gold" onclick="uiReady(true)">我準備好了</button>')
+ +'<p class="note" style="text-align:center">座位坐滿（或開補位）且所有真人準備好，3 秒倒數後自動開始。取消準備會停止倒數。</p>'
+ +'<button class="btn ghost" onclick="uiModal(\'leave\')">離開房間</button>'
+ +'</div>'+modalHtml();
+}
+function hostSetPc(v){hostSet("pc",parseInt(v,10));}
+function hostSetDiff(v){hostSet("diff",v);}
+function hostSetVar(v){hostSet("variant",v==="on");}
+function hostSetFill(v){hostSet("botFill",v==="on");}
+function modalHtml(){
+ if(!C.modal)return "";
+ var txt=C.modal==="abort"?"確定要中止這場遊戲並離開嗎？":"確定要離開嗎？";
+ return '<div class="modal-bg"><div class="modal"><h3>'+txt+'</h3>'
+ +'<p class="note">離開後可用同一個名字和房間碼重新加入自己的座位（房主離開則房間結束）。</p>'
+ +'<div class="row"><button class="btn ghost" onclick="uiModal(null)">再想想</button>'
+ +'<button class="btn" onclick="uiConfirmLeave()">確定離開</button></div></div></div>';
+}
+function renderGame(){
+ var v=C.view;if(!v)return renderHome();
+ var myTurn=v.phase==="play"&&v.turn===v.me;
+ var phaseTxt=v.phase==="play"?(myTurn?"輪到你出牌":"等待 "+v.players[v.turn].name+" 出牌")
+  :v.phase==="roundEnd"?"本局結算":"最終結算";
+ var selTargets=(myTurn&&C.selCard>=0&&C.selCard<v.myHand.length)
+  ?legalTargets(v.myHand[C.selCard],v.board,v.cardsPlayed):[];
+ var playersHtml=v.players.map(function(p,i){
+  var st=p.isBot?"機器人":(!p.connected?"已斷線，機器人接手":(p.control==="bot"?"機器人接手":"連線中"));
+  return '<div class="prow'+(v.phase==="play"&&v.turn===i?" turn":"")+'"><div class="top">'
+  +'<div class="avatar" style="background:'+SEAT_COLORS[i]+';width:40px;height:40px;font-size:17px">'+esc(p.name.charAt(0))+'</div>'
+  +'<div class="nm">'+esc(p.name)+(i===v.me?"（你）":"")+'</div>'
+  +'<div class="score-pill"><small>總分</small> '+p.total+' <small>| 手牌</small> '+p.handCount+'</div></div>'
+  +'<div class="sub">'+st+(v.phase!=="play"?" · 本局 +"+p.roundScore+" 分":"")+'</div></div>';
+ }).join("");
+ var boardHtml=v.board.map(function(id,idx){
+  var t=TIKIS[id],legal=selTargets.indexOf(id)>=0;
+  var myIdx=v.myTarget.indexOf(id);
+  return '<button class="rank-row'+(idx<3?" top3":"")+(legal?" legal":"")+(C.selTiki===id?" sel":"")+'" '
+  +(legal?'onclick="uiSelectTiki('+id+')"':"disabled")+'>'
+  +'<span class="rank-num">'+(idx+1)+'</span>'+tikiFig(t,44)
+  +'<span><span class="tiki-name" style="color:'+t.hex+'">'+t.name+'</span><br><span class="tiki-color">'+t.color+(idx<3?" · 計分區":"")+'</span></span>'
+  +(myIdx>=0?'<span class="mytag">我的目標 '+(myIdx+1)+'</span>':"")
+  +'</button>';
+ }).join("");
+ var burnHtml='<div class="burn-zone"><div class="bz-t">🔥 燃燒區（已被推倒）</div>'
+ +(v.burned.length?'<div class="burn-list">'+v.burned.map(function(id){var t=TIKIS[id];
+    return '<span class="burn-item">'+tikiFig(t,30)+t.name+'（'+t.color+'）</span>';}).join("")+'</div>'
+  :'<div class="note">還沒有提基被推倒。最底下的提基隨時可能被燒掉！</div>')+'</div>';
+ var canPlay=myTurn&&C.selCard>=0&&C.selTiki>=0;
+ var actionsHtml='<div class="actions">'
+ +'<button class="act-btn" disabled><span class="act-ico">🗿</span><span>'+(myTurn?"先選手牌，再點提基":"等待對手出牌")+'<small>'+(myTurn?"綠框是合法目標":"輪到你時手牌會亮起")+'</small></span></button>'
+ +'<button class="act-btn main" onclick="uiPlay()" '+(canPlay?"":"disabled")+'>打出這張牌</button>'
+ +'<button class="act-btn" onclick="uiCancelSel()" '+(C.selCard>=0?"":"disabled")+'><span class="act-ico">✕</span><span>取消選擇</span></button>'
+ +(v.phase==="roundEnd"?(C.isHost?'<button class="act-btn main" onclick="uiNext()">下一局</button>':'<button class="act-btn" disabled><span>等待房主開始下一局…</span></button>'):"")
+ +(v.phase==="gameEnd"?'<button class="act-btn main" onclick="uiAgain()" '+(C.isHost||C.solo?"":"disabled")+'>'+(C.isHost||C.solo?"再來一場":"等待房主再開一場")+'</button>':"")
+ +'<button class="act-btn danger" onclick="uiModal(\'abort\')">中止遊戲</button>'
+ +'<button class="act-btn danger" onclick="uiModal(\'leave\')">離開</button>'
+ +'</div>';
+ var ptsTxt=["第1名9分 · 第2名5分 · 第3名2分","第1名5分 · 第2名5分 · 第3名2分","進前3名就2分"];
+ var targetHtml='<div class="target-card"><div class="tc-t">🎯 我的秘密目標牌（只有你看得到）</div>'
+ +v.myTarget.map(function(id,i){var t=TIKIS[id];var r=v.board.indexOf(id);
+   return '<div class="tgt-row"><span class="ord">目標 '+(i+1)+'</span>'+tikiFig(t,38)
+   +'<span><b style="color:'+t.hex+'">'+t.name+'</b><br><span class="tiki-color">'+t.color+' · '+(r>=0?"目前第 "+(r+1)+" 名":"已被推倒")+'</span></span>'
+   +'<span class="pts">'+ptsTxt[i]+'</span></div>';}).join("")+'</div>';
+ var handHtml=v.myHand.length?v.myHand.map(function(card,i){
+   var c=CARDS[card];
+   var legal=myTurn&&legalTargets(card,v.board,v.cardsPlayed).length>0;
+   var why="";
+   if(myTurn&&!legal)why=card==="burn"&&v.cardsPlayed===0?"（第一張牌不能燃燒）":"（目前無合法目標）";
+   return '<button class="hcard'+(C.selCard===i?" sel":"")+'" style="background:linear-gradient(160deg,'+SEAT_COLORS[v.me]+',#263238)" '
+   +(legal?'onclick="uiSelectCard('+i+')"':"disabled")+'>'
+   +'<span class="ci">'+c.icon+'</span><span class="ct">'+c.label+'</span><span class="cd">'+c.desc+why+'</span></button>';
+  }).join(""):'<p class="note">手牌打完了，等待本局結束。</p>';
+ var resultHtml="";
+ if(v.phase!=="play"){
+  var sorted=v.players.map(function(p,i){return {p:p,i:i};}).sort(function(a,b){return b.p.total-a.p.total;});
+  var topTotal=sorted[0].p.total;
+  resultHtml='<div class="card" style="margin-top:14px"><h2>'+(v.phase==="gameEnd"?"🏆 最終結果":"第 "+v.round+" 局結算")+'</h2>'
+  +(v.phase==="gameEnd"?'<p style="font-size:18px;font-weight:900;color:var(--gold)">'+sorted.filter(function(x){return x.p.total===topTotal;}).map(function(x){return esc(x.p.name);}).join("、")+' 獲勝！（'+topTotal+' 分）</p>':"")
+  +'<table class="result-table"><tr><th>玩家</th><th>公開的目標牌</th><th>本局得分</th><th>總分</th></tr>'
+  +sorted.map(function(x){var p=x.p;
+    return '<tr><td><b>'+esc(p.name)+'</b>'+(x.i===v.me?"（你）":"")+'</td><td>'
+    +(p.target?p.target.map(function(id,k){var t=TIKIS[id];var r=v.board.indexOf(id);
+       return "目標"+(k+1)+" "+t.name+"（"+(r>=0?"第"+(r+1)+"名":"被推倒")+"，+"+p.each[k]+"）";}).join("<br>"):"")
+    +'</td><td>+'+p.roundScore+'</td><td><b>'+p.total+'</b></td></tr>';}).join("")
+  +'</table></div>';
+ }
+ var noteOpts=function(cur){
+  var o='<option value="">不確定</option>';
+  v.players.forEach(function(p,i){if(i!==v.me)o+='<option value="'+esc(p.name)+'"'+(cur===p.name?" selected":"")+'>疑似 '+esc(p.name)+' 的目標</option>';});
+  o+='<option value="mine"'+(cur==="mine"?" selected":"")+'>我的目標</option>';
+  o+='<option value="none"'+(cur==="none"?" selected":"")+'>應該沒人要</option>';
+  return o;
+ };
+ var notesHtml='<details class="notes"><summary>私人筆記：猜猜各提基是誰的目標（只有你看得到）</summary><div class="note-grid">'
+ +TIKIS.map(function(t){
+   return '<label class="note-item">'+tikiFig(t,30)+'<b style="color:'+t.hex+'">'+t.name+'</b>'
+   +'<select onchange="uiNote('+t.id+',this.value)">'+noteOpts(C.notes[t.id]||"")+'</select></label>';
+  }).join("")+'</div></details>';
+ return '<div class="topbar"><div class="round-badge"><div class="r1">局數</div><div class="r2">'+v.round+'<small style="font-size:15px;color:var(--muted)">/'+v.totalRounds+'</small></div></div>'
+ +'<div class="phase-bar"><div class="ph">'+phaseTxt+'</div><div class="ds">'
+ +(C.solo?"快速單人測試":("房間碼 "+esc(C.code)))+' · '+v.players.length+' 人 · 機器人難度：'+diffLabel(v.settings.diff)
+ +' · 進階變體：'+(v.settings.variant?"開":"關")+' · 場上剩 '+v.board.length+' 座提基</div></div></div>'
+ +'<div class="game-grid"><div class="players">'+playersHtml+'</div>'
+ +'<div class="board-card"><div class="board-head"><span class="bt">🗿 提基名次板</span><span class="pill warn">前 3 名計分</span></div>'
+ +'<div class="msg">'+esc(v.lastMsg)+'</div>'+boardHtml+burnHtml+'</div>'
+ +actionsHtml+'</div>'
+ +resultHtml
+ +'<div class="bottom-area"><div class="bottom-head">我的目標與手牌（'+v.myHand.length+' 張）</div>'
+ +'<div class="bottom-cols">'+targetHtml+'<div class="hand">'+handHtml+'</div></div></div>'
+ +notesHtml
+ +'<div class="log"><span class="lt">戰況紀錄</span><br>'+v.log.map(esc).join("<br>")+'</div>'
+ +modalHtml();
+}
+function render(){
+ var app=document.getElementById("app");if(!app)return;
+ var nameEl=document.getElementById("nameInput");
+ if(nameEl)C.name=nameEl.value;
+ var codeEl=document.getElementById("codeInput");
+ if(codeEl)C.joinCode=codeEl.value;
+ if(C.screen==="room")app.innerHTML=renderRoom();
+ else if(C.screen==="game")app.innerHTML=renderGame();
+ else app.innerHTML=renderHome();
+}
+if(typeof document!=="undefined"&&document.getElementById("app"))render();
+var TT={TIKIS:TIKIS,deckFor:deckFor,legalTargets:legalTargets,applyMove:applyMove,scoreTargets:scoreTargets,botChoose:botChoose};
+if(typeof module!=="undefined"&&module.exports)module.exports=TT;
+</script>
+</body>
+</html>
