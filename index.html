@@ -438,6 +438,7 @@ function startGame(){
  H.G={round:1,totalRounds:pc===2?4:pc,phase:"play",board:[],burned:[],turn:0,startPlayer:Math.floor(Math.random()*pc),
   cardsPlayed:0,log:[],lastMsg:"",players:H.seats.map(function(s){return {total:0,hand:[],target:[],roundScore:0,each:[0,0,0]};})};
  H.started=true;
+ if(C.isHost)C.screen="game"; /* 房主也要切到遊戲畫面（客人靠 view 訊息切換） */
  setupRound();
  broadcastAll();
  scheduleBot();
@@ -531,7 +532,7 @@ function broadcastAll(){
  H.seats.forEach(function(s,i){
   if(s&&!s.isBot&&s.peerId&&conns[s.peerId]){try{conns[s.peerId].send({t:"view",view:viewFor(i)});}catch(e){}}
  });
- if(C.isHost&&C.mySeat>=0){C.view=viewFor(C.mySeat);}
+ if(C.isHost&&C.mySeat>=0){C.view=viewFor(C.mySeat);C.screen="game";}
  render();
 }
 function hostHandle(seat,d){
