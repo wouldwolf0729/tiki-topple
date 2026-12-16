@@ -39,6 +39,17 @@ input.txt:focus{outline:2px solid var(--teal)}
 .rules{margin-top:16px;line-height:1.75;font-size:15px}
 .rules h2{color:var(--gold)}
 .rules li{margin:4px 0}
+.rules summary{cursor:pointer;font-size:20px;font-weight:900;color:var(--gold);min-height:44px;display:flex;align-items:center}
+.rules h3{color:var(--gold);margin:16px 0 6px;font-size:16.5px}
+.rules table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}
+.rules th,.rules td{border:1px solid var(--line);padding:7px 8px;text-align:center}
+.rules th{background:rgba(0,0,0,.28);color:var(--gold)}
+.rules td:first-child{text-align:left;font-weight:700}
+.rules .card-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:6px 0}
+.rules .card-item{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:12px;padding:9px 12px;line-height:1.55}
+.rules .card-item b{color:var(--gold)}
+.rules .onoff{font-weight:900}
+@media(max-width:560px){.rules{font-size:14.5px}.rules th,.rules td{padding:6px 4px;font-size:13px}}
 .tiki-strip{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
 .room-code{font-size:clamp(34px,8vw,52px);font-weight:900;letter-spacing:.35em;text-align:center;color:var(--gold);margin:4px 0}
 .seat{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(0,0,0,.22);margin:8px 0;border:1px solid var(--line)}
@@ -246,8 +257,8 @@ var CARDS={
  up3:{label:"上移 3",icon:"⤒",en:"TIKI UP",big:"3",corner:"3",strip:2,desc:"選一座提基，往上移 3 格"},
  bottom:{label:"推到底",icon:"⇓",en:"TIKI TOPPLE",big:"arrowDown",corner:"↓",strip:4,desc:"選一座提基，移到最底下"},
  burn:{label:"燃燒推倒",icon:"🔥",en:"TIKI TOAST",big:"X",corner:"✕",strip:4,desc:"推倒最底下的提基（全場第一張牌不能用）"},
- push2:{label:"下推 2",icon:"↓",en:"TIKI PUSH",big:"-2",corner:"-2",strip:3,desc:"選一座提基，往下推 2 格（進階變體）"},
- swap:{label:"相鄰交換",icon:"⇅",en:"TIKI WIKI",big:"arrowSwap",corner:"⇅",strip:2,desc:"選一座提基，與下方相鄰的交換（進階變體）"}
+ push2:{label:"下推 2",icon:"↓",en:"TIKI PUSH",big:"-2",corner:"-2",strip:3,desc:"選一座提基，往下推 2 格（變體牌）"},
+ swap:{label:"相鄰交換",icon:"⇅",en:"TIKI WIKI",big:"arrowSwap",corner:"⇅",strip:2,desc:"選一座提基，與下方相鄰的交換（變體牌）"}
 };
 var SEAT_COLORS=["#e53935","#1e88e5","#43a047","#d9a400"];
 /* 每位玩家的手牌顏色：紅／藍／綠／黃（木紋牌面與牌背） */
@@ -293,9 +304,13 @@ function tikiFig(t,size){
  +'<path d="M19 44 l4 3 l-4 3 M45 44 l-4 3 l4 3" stroke="'+t.dark+'" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
  +'</svg>';
 }
-function deckFor(pc,variant){
- var d=pc===2?["up1","up1","up2","up3","bottom","burn","burn"]:["up1","up2","up3","bottom","burn","burn"];
- if(variant)d=d.concat(["push2","swap"]);
+function varPushOn(st){return !!(st&&(st.variantPush||st.variant));}
+function varSwapOn(st){return !!(st&&(st.variantSwap||st.variant));}
+function deckFor(pc,variantPush,variantSwap){
+ /* 標準手牌 7 張（所有人數相同）：上移1×2、上移2×1、上移3×1、推到底×1、燃燒×2 */
+ var d=["up1","up1","up2","up3","bottom","burn","burn"];
+ if(variantPush===true||(variantPush&&typeof variantPush==="object"&&varPushOn(variantPush)))d.push("push2");
+ if(variantSwap===true||(variantPush&&typeof variantPush==="object"&&varSwapOn(variantPush)))d.push("swap");
  return shuffle(d);
 }
 function legalTargets(card,board,cardsPlayed){
@@ -363,7 +378,7 @@ function botChoose(hand,board,burned,target,cardsPlayed,difficulty,cardsLeftTota
 }
 /* ===== 狀態 ===== */
 var C={screen:"home",name:"",code:"",joinCode:"",error:"",busy:false,isHost:false,mySeat:-1,peer:null,conn:null,
- home:{pc:4,diff:"medium",variant:false},room:null,view:null,selCard:-1,selTiki:-1,notes:{},modal:null,solo:false};
+ home:{pc:4,diff:"medium",variantPush:false,variantSwap:false},room:null,view:null,selCard:-1,selTiki:-1,notes:{},modal:null,solo:false};
 var H=null; /* 房主權威狀態 */
 var conns={}; /* peerId -> conn */
 var botTimer=null,countTimer=null;
@@ -433,7 +448,7 @@ function setupRound(){
  G.burned=[];G.cardsPlayed=0;G.phase="play";
  G.turn=(G.startPlayer+G.round-1)%pc;
  for(var i=0;i<pc;i++){
-  G.players[i].hand=deckFor(pc,H.settings.variant);
+  G.players[i].hand=deckFor(pc,H.settings);
   G.players[i].target=shuffle([0,1,2,3,4,5,6,7,8]).slice(0,3); /* 網頁版：隨機生成目標牌 */
   G.players[i].roundScore=0;G.players[i].each=[0,0,0];
  }
@@ -560,7 +575,7 @@ function uiCreate(){
 function tryHost(name,code,attempt){
  var peer=new Peer(PEER_PREFIX+code.toLowerCase());C.peer=peer;
  peer.on("open",function(){
-  H=newHost(code,{pc:C.home.pc,diff:C.home.diff,variant:C.home.variant,botFill:true},false);
+  H=newHost(code,{pc:C.home.pc,diff:C.home.diff,variantPush:C.home.variantPush,variantSwap:C.home.variantSwap,botFill:true},false);
   H.seats=[seatObj(name,false)];resetSeatsKeepHumans();
   C.isHost=true;C.mySeat=0;C.code=code;C.screen="room";C.busy=false;C.solo=false;
   C.room=roomView();render();
@@ -665,7 +680,7 @@ function uiJoin(){
 function uiSolo(){
  var name=myName();
  cleanupPeer();
- H=newHost("SOLO",{pc:C.home.pc,diff:C.home.diff,variant:C.home.variant,botFill:true},true);
+ H=newHost("SOLO",{pc:C.home.pc,diff:C.home.diff,variantPush:C.home.variantPush,variantSwap:C.home.variantSwap,botFill:true},true);
  H.seats=[seatObj(name,false)];resetSeatsKeepHumans();
  C.isHost=true;C.mySeat=0;C.solo=true;C.code="";C.error="";
  startGame();C.screen="game";render();
@@ -722,17 +737,41 @@ function segHtml(current,options,fn){
  }).join("")+'</div>';
 }
 function diffSeg(current,fn){return segHtml(current,DIFFS,fn);}
-function rulesHtml(){
- return '<div class="card rules"><h2>遊戲規則</h2><ul>'
- +'<li>2～4 人。9 座提基各一種顏色，隨機排成第 1～9 名的直列（網頁版簡化：直接隨機排列；原版是三組相鄰隨機）。</li>'
- +'<li>每人有一張秘密目標牌，上面有 3 座目標提基（網頁版隨機生成），只有自己看得到，結算時公開。</li>'
- +'<li>行動牌：3～4 人每人 6 張（上移 1／2／3 各 1、推到底 1、燃燒推倒 2）；2 人每人 7 張（上移 1 有 2 張，其餘相同）。輪流打 1 張，不補牌。</li>'
- +'<li>上移要恰好移動格數，上方格數不足不能打；推到底把一座提基移到最底下（已在最底下不能選，網頁版假設）；燃燒推倒只能移除最底下的提基，而且全場第一張牌不能燃燒。</li>'
- +'<li>場上只剩 3 座提基時立即結束；或所有手牌打完也結束。</li>'
- +'<li>計分只看前 3 名：目標 1 在第 1／2／3 名得 9／5／2 分；目標 2 在第 1／2／3 名得 5／5／2 分；目標 3 只要在前 3 名得 2 分。其餘 0 分。</li>'
- +'<li>總局數等於人數（2 人打 4 局），起始玩家每局輪替（網頁版假設）。總分最高獲勝，平手並列。</li>'
- +'<li>進階變體（房主可開）：每人多「下推 2」和「相鄰交換」各 1 張。相鄰交換點一座提基，與它下方相鄰的交換（最底下則與上方交換）。</li>'
- +'</ul></div>';
+function rulesHtml(settings,collapsible){
+ var pushOn=settings?varPushOn(settings):C.home.variantPush;
+ var swapOn=settings?varSwapOn(settings):C.home.variantSwap;
+ var handCount=7+(pushOn?1:0)+(swapOn?1:0);
+ var body=""
+ +'<h3>設置</h3><ul>'
+ +'<li>2～4 人。9 座不同顏色的提基隨機排成第 1～9 名的直列（網頁版直接隨機排列；原版是三組相鄰隨機）。柱子最上面是第 1 名，最下面是第 9 名。</li>'
+ +'<li>每位玩家有一張秘密目標牌，上面依序有目標 1、目標 2、目標 3 共 3 座提基（網頁版隨機生成），只有自己看得到，本局結束結算時才公開。</li>'
+ +'<li>石頭計分軌上的棋子是每位玩家目前的總分（START 為 0 分）。</li></ul>'
+ +'<h3>手牌組成（每人 '+handCount+' 張）</h3><ul>'
+ +'<li>標準手牌 7 張，所有人數（2～4 人）都一樣：<b>上移 1（TIKI UP 1）×2</b>、上移 2 ×1、上移 3 ×1、推到底（TIKI TOPPLE）×1、<b>燃燒推倒（TIKI TOAST，X）×2</b>。</li>'
+ +'<li>變體「-2 下推」<span class="onoff">'+(pushOn?"已開啟":"未開啟")+'</span>：開啟時每人再多 1 張 TIKI PUSH -2。變體「交換」<span class="onoff">'+(swapOn?"已開啟":"未開啟")+'</span>：開啟時每人再多 1 張 TIKI WIKI 交換。兩個變體可分開開啟，房主在首頁／準備室設定。</li>'
+ +'<li>輪到你時打 1 張行動牌並選擇目標提基，打完不補牌；手牌打完就跳過你的回合。</li></ul>'
+ +'<h3>每種行動牌的效果</h3><div class="card-list">'
+ +'<div class="card-item"><b>上移 1／2／3（TIKI UP）</b><br>選一座提基，恰好往上移 1／2／3 格，其他提基依序往下補位。上方格數不足（太靠近頂端）就不能對它打。</div>'
+ +'<div class="card-item"><b>推到底（TIKI TOPPLE ↓）</b><br>選一座提基移到柱子最底下，其他提基往上補位。已經在最底下的提基不能選。</div>'
+ +'<div class="card-item"><b>燃燒推倒（TIKI TOAST X）</b><br>把柱子<b>最底下</b>的提基推倒移除，移到燃燒區，本局不再回來。<b>全場第一張牌不能燃燒。</b></div>'
+ +'<div class="card-item"><b>-2 下推（TIKI PUSH，變體）</b><br>選一座提基，恰好往下推 2 格。下方格數不足（太靠近底端）就不能對它打。</div>'
+ +'<div class="card-item"><b>相鄰交換（TIKI WIKI，變體）</b><br>選一座提基，與它下方相鄰的提基交換位置；選最底下那座時，改與它上方相鄰的交換。</div>'
+ +'</div>'
+ +'<h3>本局結束條件</h3><ul>'
+ +'<li>燃燒推倒到場上<b>只剩 3 座提基</b>時，本局立即結束。</li>'
+ +'<li>或<b>所有人的手牌都打完</b>時，本局結束（此時場上可能還多於 3 座）。</li>'
+ +'<li>結束後公開所有人的目標牌結算；被推倒的目標提基得 0 分。</li></ul>'
+ +'<h3>目標計分表（只看前 3 名）</h3>'
+ +'<table><tr><th>目標</th><th>第 1 名</th><th>第 2 名</th><th>第 3 名</th><th>第 4 名以後／被推倒</th></tr>'
+ +'<tr><td>目標 1</td><td>9 分</td><td>5 分</td><td>2 分</td><td>0 分</td></tr>'
+ +'<tr><td>目標 2</td><td>5 分</td><td>5 分</td><td>2 分</td><td>0 分</td></tr>'
+ +'<tr><td>目標 3</td><td>2 分</td><td>2 分</td><td>2 分</td><td>0 分</td></tr></table>'
+ +'<h3>總局數與勝負</h3><ul>'
+ +'<li>總局數等於人數：3 人打 3 局、4 人打 4 局；2 人打 4 局。每局重新排列提基、重新發目標牌與手牌，起始玩家每局輪替。</li>'
+ +'<li>各局得分累加到總分（石頭軌棋子位置）；全部局數打完後總分最高者獲勝，平手並列。</li>'
+ +'<li>小提示：不要太早暴露你的目標——把別人的目標推到底再燒掉，和把自己的推上前三名一樣重要。</li></ul>';
+ if(collapsible)return '<details class="card rules" open><summary>完整規則（點此收合／展開）</summary>'+body+'</details>';
+ return '<div class="card rules"><h2>完整規則</h2>'+body+'</div>';
 }
 function renderHome(){
  var h=C.home;
@@ -746,19 +785,21 @@ function renderHome(){
  +'<label class="f">你的名字</label><input class="txt" id="nameInput" maxlength="12" placeholder="輸入名字" value="'+esc(C.name)+'">'
  +'<label class="f">遊玩人數</label>'+segHtml(h.pc,[[2,"2 人"],[3,"3 人"],[4,"4 人"]],"setHomePc")
  +'<label class="f">機器人難度</label>'+diffSeg(h.diff,"setHomeDiff")
- +'<label class="f">進階變體（下推 2＋相鄰交換）</label>'+segHtml(h.variant?"on":"off",[["off","關閉"],["on","開啟"]],"setHomeVar")
+ +'<label class="f">變體：-2 下推（TIKI PUSH，多 1 張）</label>'+segHtml(h.variantPush?"on":"off",[["off","關閉"],["on","開啟"]],"setHomePush")
+ +'<label class="f">變體：交換（TIKI WIKI，多 1 張）</label>'+segHtml(h.variantSwap?"on":"off",[["off","關閉"],["on","開啟"]],"setHomeSwap")
  +'<button class="btn" onclick="uiCreate()" '+(C.busy?"disabled":"")+'>'+(C.busy?"建立中…":"建立房間")+'</button>'
  +'<p class="note">朋友輸入房間碼就能加入，免帳號。房主的頁面在遊戲中要保持開啟。空位可由機器人補位。</p></div>'
  +'<div class="card"><h2>加入房間／快速單人</h2>'
  +'<label class="f">房間碼</label><input class="txt" id="codeInput" maxlength="8" placeholder="輸入朋友給的房間碼" value="'+esc(C.joinCode)+'" style="text-transform:uppercase">'
  +'<button class="btn alt" onclick="uiJoin()" '+(C.busy?"disabled":"")+'>'+(C.busy?"加入中…":"加入房間")+'</button>'
  +'<button class="btn gold" onclick="uiSolo()">快速單人測試（機器人補滿）</button>'
- +'<p class="note">快速單人會用左邊選的人數、難度與變體，立刻和機器人開打。斷線後用同一個名字和房間碼可回到自己的座位。</p></div>'
+ +'<p class="note">快速單人會用左邊選的人數、難度與兩個變體開關，立刻和機器人開打。斷線後用同一個名字和房間碼可回到自己的座位。</p></div>'
  +'</div>'+rulesHtml();
 }
 function setHomePc(v){C.home.pc=parseInt(v,10);render();}
 function setHomeDiff(v){C.home.diff=v;render();}
-function setHomeVar(v){C.home.variant=v==="on";render();}
+function setHomePush(v){C.home.variantPush=v==="on";render();}
+function setHomeSwap(v){C.home.variantSwap=v==="on";render();}
 function renderRoom(){
  var r=C.room;if(!r)return renderHome();
  var me=r.seats[C.mySeat];
@@ -773,10 +814,11 @@ function renderRoom(){
  if(C.isHost){
   hostCtl='<label class="f">遊玩人數（變更會重置準備）</label>'+segHtml(r.settings.pc,[[2,"2 人"],[3,"3 人"],[4,"4 人"]],"hostSetPc")
   +'<label class="f">機器人難度</label>'+diffSeg(r.settings.diff,"hostSetDiff")
-  +'<label class="f">進階變體（下推 2＋相鄰交換）</label>'+segHtml(r.settings.variant?"on":"off",[["off","關閉"],["on","開啟"]],"hostSetVar")
+  +'<label class="f">變體：-2 下推（TIKI PUSH，多 1 張）</label>'+segHtml(varPushOn(r.settings)?"on":"off",[["off","關閉"],["on","開啟"]],"hostSetPush")
+  +'<label class="f">變體：交換（TIKI WIKI，多 1 張）</label>'+segHtml(varSwapOn(r.settings)?"on":"off",[["off","關閉"],["on","開啟"]],"hostSetSwap")
   +'<label class="f">空位機器人補位</label>'+segHtml(r.settings.botFill?"on":"off",[["on","開啟"],["off","關閉"]],"hostSetFill");
  }else{
-  hostCtl='<p class="note">'+r.settings.pc+' 人 · 機器人難度：'+diffLabel(r.settings.diff)+' · 進階變體：'+(r.settings.variant?"開":"關")+' · 空位補位：'+(r.settings.botFill?"開":"關")+'</p>';
+  hostCtl='<p class="note">'+r.settings.pc+' 人 · 機器人難度：'+diffLabel(r.settings.diff)+' · 變體 -2 下推：'+(varPushOn(r.settings)?"開":"關")+' · 變體交換：'+(varSwapOn(r.settings)?"開":"關")+' · 空位補位：'+(r.settings.botFill?"開":"關")+'</p>';
  }
  return '<h1 class="title" style="font-size:40px">推倒提基</h1>'
  +'<div class="card" style="max-width:680px;margin:0 auto"><h2 style="text-align:center">房間碼</h2>'
@@ -793,7 +835,8 @@ function renderRoom(){
 }
 function hostSetPc(v){hostSet("pc",parseInt(v,10));}
 function hostSetDiff(v){hostSet("diff",v);}
-function hostSetVar(v){hostSet("variant",v==="on");}
+function hostSetPush(v){hostSet("variantPush",v==="on");}
+function hostSetSwap(v){hostSet("variantSwap",v==="on");}
 function hostSetFill(v){hostSet("botFill",v==="on");}
 function modalHtml(){
  if(!C.modal)return "";
@@ -923,7 +966,7 @@ function renderGame(){
  return '<div class="topbar"><div class="round-badge"><div class="r1">局數</div><div class="r2">'+v.round+'<small style="font-size:15px;color:var(--muted)">/'+v.totalRounds+'</small></div></div>'
  +'<div class="phase-bar"><div class="ph">'+phaseTxt+'</div><div class="ds">'
  +(C.solo?"快速單人測試":("房間碼 "+esc(C.code)))+' · '+v.players.length+' 人 · 機器人難度：'+diffLabel(v.settings.diff)
- +' · 進階變體：'+(v.settings.variant?"開":"關")+' · 場上剩 '+v.board.length+' 座提基</div></div></div>'
+ +' · -2下推：'+(varPushOn(v.settings)?"開":"關")+' · 交換：'+(varSwapOn(v.settings)?"開":"關")+' · 場上剩 '+v.board.length+' 座提基</div></div></div>'
  +'<div class="game-grid"><div class="players">'+playersHtml+'</div>'
  +'<div class="board-card"><div class="board-head"><span class="bt">🗿 提基名次板</span><span class="pill warn">前 3 名計分</span></div>'
  +'<div class="msg">'+esc(v.lastMsg)+'</div>'+boardHtml+'</div>'
@@ -933,6 +976,7 @@ function renderGame(){
  +'<div class="bottom-cols">'+targetHtml+'<div class="hand">'+handHtml+'</div></div></div>'
  +notesHtml
  +'<div class="log"><span class="lt">戰況紀錄</span><br>'+v.log.map(esc).join("<br>")+'</div>'
+ +rulesHtml(v.settings,true)
  +modalHtml();
 }
 function render(){
