@@ -85,6 +85,64 @@ input.txt:focus{outline:2px solid var(--teal)}
 .burn-list{display:flex;gap:8px;flex-wrap:wrap}
 .burn-item{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.3);border-radius:999px;padding:4px 12px 4px 6px;font-size:13.5px;font-weight:700}
 .burn-item .fig{filter:grayscale(.4) brightness(.75);transform:rotate(14deg)}
+/* ===== 原版風長板（原創繪製） ===== */
+.board-wrap{display:flex;gap:10px;align-items:stretch}
+.tiki-board{position:relative;flex:1;min-width:0;aspect-ratio:3/4.05;border-radius:14px;overflow:hidden;border:6px solid #3a2c1c;box-shadow:inset 0 0 0 2px rgba(255,235,190,.35),inset 0 0 60px rgba(101,67,33,.55),0 10px 26px rgba(0,0,0,.45);
+ background:
+  radial-gradient(220px 140px at 18% 12%,rgba(255,244,200,.75),transparent 70%),
+  radial-gradient(260px 180px at 85% 88%,rgba(120,180,190,.35),transparent 70%),
+  radial-gradient(120px 90px at 82% 20%,rgba(90,140,90,.28),transparent 70%),
+  linear-gradient(165deg,#e8d9a8 0%,#dcc58d 34%,#cdb37e 62%,#bfa06e 100%)}
+.tiki-board:before{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
+ background:repeating-radial-gradient(circle at 22% 30%,rgba(120,90,40,.10) 0 2px,transparent 2px 26px),repeating-radial-gradient(circle at 78% 68%,rgba(255,255,255,.12) 0 2px,transparent 2px 30px)}
+.tiki-board:after{content:"🌴";position:absolute;right:13%;bottom:4%;font-size:34px;opacity:.35;filter:sepia(.6);pointer-events:none}
+.board-word{position:absolute;top:50%;left:16.5%;transform:translate(-50%,-50%) rotate(180deg);writing-mode:vertical-rl;font-weight:900;letter-spacing:.42em;font-size:clamp(15px,3.4vw,24px);color:rgba(101,67,33,.20);pointer-events:none;white-space:nowrap}
+.board-word.r{left:auto;right:16.5%;transform:translate(50%,-50%)}
+.stone{position:absolute;width:9.2%;aspect-ratio:1/1;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(circle at 35% 30%,#9a8b74,#6f6152 58%,#4e4234);color:#f7ead0;font-weight:900;font-size:clamp(9px,2.2vw,14px);
+ border-radius:46% 54% 52% 48%/54% 46% 54% 46%;box-shadow:inset 0 2px 3px rgba(255,255,255,.35),inset 0 -3px 5px rgba(0,0,0,.45),0 2px 4px rgba(60,40,15,.4);text-shadow:0 1px 2px #000;z-index:2}
+.stone.start{width:15%;aspect-ratio:auto;padding:5px 0;font-size:clamp(8px,1.9vw,12px);letter-spacing:.08em;background:radial-gradient(circle at 35% 30%,#b3543f,#7c3222 60%,#57200f)}
+.stone.lit{background:radial-gradient(circle at 35% 30%,#d9b45c,#a87f2e 58%,#6f5216)}
+.pawn{position:absolute;width:21px;height:21px;border-radius:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;
+ color:#fff;font-weight:900;font-size:11px;border:2.5px solid #fff;box-shadow:0 3px 7px rgba(0,0,0,.55);z-index:5;pointer-events:none}
+.torch{position:absolute;width:13px;height:13px;transform:translate(-50%,-50%);z-index:1;pointer-events:none;
+ background:radial-gradient(circle at 50% 68%,#fff3b0 0 22%,#ffb703 42%,#fb8500 68%,rgba(220,80,0,0) 78%);border-radius:50% 50% 50% 50%/62% 62% 38% 38%;
+ filter:drop-shadow(0 0 7px rgba(255,160,0,.85))}
+.torch:after{content:"";position:absolute;left:50%;top:88%;width:4px;height:15px;transform:translateX(-50%) rotate(8deg);background:linear-gradient(#6b4423,#3d2712);border-radius:2px}
+.tiki-column{position:absolute;left:27%;right:27%;top:9.5%;bottom:8.5%;display:flex;flex-direction:column;gap:3px;z-index:3}
+.tiki-tile{flex:1;min-height:0;width:100%;display:flex;align-items:center;gap:6px;padding:2px 8px 2px 5px;border-radius:7px;color:#fff;text-align:left;
+ border:2.5px solid rgba(58,38,18,.65);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -4px 0 rgba(0,0,0,.28),0 3px 6px rgba(60,40,15,.45);position:relative;overflow:hidden}
+.tiki-tile:before{content:"";position:absolute;inset:0;opacity:.16;background:repeating-linear-gradient(45deg,#000 0 5px,transparent 5px 11px);pointer-events:none}
+.tiki-tile:disabled{opacity:1;cursor:default}
+.tiki-tile.top3{border-color:#ffe082;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -4px 0 rgba(0,0,0,.28),0 0 0 2px rgba(255,193,7,.55),0 3px 8px rgba(60,40,15,.5)}
+.tiki-tile.legal{cursor:pointer;border-color:#00e5c7;box-shadow:0 0 0 3px rgba(0,229,199,.75),0 0 16px rgba(0,229,199,.8)}
+.tiki-tile.legal:hover{filter:brightness(1.14)}
+.tiki-tile.sel{border-color:#ffd54f;box-shadow:0 0 0 3px #ffd54f,0 0 18px rgba(255,213,79,.9);filter:brightness(1.1)}
+.tile-rank{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(40,26,12,.78);color:#ffe9b0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;border:2px solid rgba(255,233,176,.75);z-index:1}
+.top3 .tile-rank{background:#ffc107;color:#4a2f00;border-color:#fff3c4}
+.tiki-tile .fig{flex:none;width:30px;height:30px}
+.tile-name{font-weight:900;font-size:clamp(12.5px,2.6vw,17px);line-height:1.12;text-shadow:0 1.5px 2px rgba(0,0,0,.55);z-index:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile-sub{display:block;font-size:10.5px;font-weight:700;opacity:.92;white-space:nowrap}
+.tile-tag{margin-left:auto;flex:none;font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:999px;background:rgba(255,87,34,.92);color:#fff;box-shadow:0 2px 5px rgba(0,0,0,.4);z-index:1;white-space:nowrap}
+.burn-side{width:122px;flex:none;border:1.5px dashed rgba(255,122,89,.55);border-radius:14px;padding:10px;background:rgba(80,25,10,.28);display:flex;flex-direction:column;gap:8px}
+.burn-side .bz-t{font-weight:900;color:#ffb59d;font-size:14px;line-height:1.4}
+.burn-side .burn-list{flex-direction:column;align-items:stretch}
+.burn-side .burn-item{justify-content:flex-start}
+.track-legend{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:9px;font-size:12.5px;color:var(--muted)}
+.track-legend .lg{display:inline-flex;align-items:center;gap:5px;font-weight:700}
+.track-legend .dot{width:15px;height:15px;border-radius:50%;border:2px solid #fff;display:inline-block}
+@media(max-width:640px){
+ .board-wrap{flex-direction:column}
+ .burn-side{width:auto}
+ .burn-side .burn-list{flex-direction:row}
+ .tiki-column{left:24.5%;right:24.5%}
+ .tiki-tile{gap:4px;padding:2px 5px 2px 4px}
+ .tile-rank{width:22px;height:22px;font-size:12.5px}
+ .tiki-tile .fig{width:22px;height:22px}
+ .tile-name{font-size:12px}
+ .tile-tag{font-size:9px;padding:2px 4px}
+ .pawn{width:18px;height:18px;font-size:10px}
+}
 .actions{display:flex;flex-direction:column;gap:10px}
 .act-btn{min-height:64px;border-radius:999px;background:#fdf6e3;color:#33302a;font-weight:900;font-size:17px;padding:10px 16px;border:3px solid var(--gold);text-align:left;display:flex;align-items:center;gap:10px}
 .act-btn small{display:block;font-weight:500;font-size:12.5px;color:#6b6552}
@@ -702,20 +760,53 @@ function renderGame(){
   +'<div class="score-pill"><small>總分</small> '+p.total+' <small>| 手牌</small> '+p.handCount+'</div></div>'
   +'<div class="sub">'+st+(v.phase!=="play"?" · 本局 +"+p.roundScore+" 分":"")+'</div></div>';
  }).join("");
- var boardHtml=v.board.map(function(id,idx){
+ /* 計分軌：START(0) 左下 → 沿左側上 → 頂部 → 沿右側下到 35（原版長板式） */
+ var spotPos=function(n){
+  if(n<=13)return {x:7.5,y:94.5-n*(89/13)};
+  if(n<=21)return {x:19.5+(n-14)*(61/7),y:5.5};
+  return {x:92.5,y:5.5+(n-22)*(89/13)};
+ };
+ var pawnSpots=v.players.map(function(p){return Math.max(0,Math.min(35,p.total));});
+ var stonesHtml="";
+ for(var sn=0;sn<=35;sn++){
+  var sp=spotPos(sn),lit=pawnSpots.indexOf(sn)>=0;
+  stonesHtml+='<span class="stone'+(sn===0?" start":"")+(lit?" lit":"")+'" style="left:'+sp.x+'%;top:'+sp.y+'%">'+(sn===0?"START":sn)+'</span>';
+ }
+ var pawnsHtml=v.players.map(function(p,i){
+  var at=pawnSpots[i],same=pawnSpots.filter(function(s){return s===at;}).length;
+  var nth=pawnSpots.slice(0,i).filter(function(s){return s===at;}).length;
+  var pp=spotPos(at),dx=(nth-(same-1)/2)*15,dy=same>2?((nth%2)?8:-8):0;
+  if(pp.x<20)dx+=20; if(pp.x>80)dx-=20; if(pp.y>90)dy-=12; if(pp.y<10)dy+=12;
+  return '<span class="pawn" title="'+esc(p.name)+'：'+p.total+' 分" style="left:calc('+pp.x+'% + '+dx+'px);top:calc('+pp.y+'% + '+dy+'px);background:'+SEAT_COLORS[i]+'">'+esc(p.name.charAt(0))+'</span>';
+ }).join("");
+ var torchesHtml=[16,36,56,76].map(function(y){
+  return '<span class="torch" style="left:20.5%;top:'+y+'%"></span><span class="torch" style="left:79.5%;top:'+y+'%"></span>';
+ }).join("");
+ var tilesHtml=v.board.map(function(id,idx){
   var t=TIKIS[id],legal=selTargets.indexOf(id)>=0;
   var myIdx=v.myTarget.indexOf(id);
-  return '<button class="rank-row'+(idx<3?" top3":"")+(legal?" legal":"")+(C.selTiki===id?" sel":"")+'" '
-  +(legal?'onclick="uiSelectTiki('+id+')"':"disabled")+'>'
-  +'<span class="rank-num">'+(idx+1)+'</span>'+tikiFig(t,44)
-  +'<span><span class="tiki-name" style="color:'+t.hex+'">'+t.name+'</span><br><span class="tiki-color">'+t.color+(idx<3?" · 計分區":"")+'</span></span>'
-  +(myIdx>=0?'<span class="mytag">我的目標 '+(myIdx+1)+'</span>':"")
+  return '<button class="tiki-tile'+(idx<3?" top3":"")+(legal?" legal":"")+(C.selTiki===id?" sel":"")+'" '
+  +'style="background:linear-gradient(160deg,'+t.hex+','+t.dark+')" '
+  +(legal?'onclick="uiSelectTiki('+id+')"':"disabled")
+  +' aria-label="第 '+(idx+1)+' 名 '+t.name+'（'+t.color+'）">'
+  +'<span class="tile-rank">'+(idx+1)+'</span>'+tikiFig(t,34)
+  +'<span class="tile-name">'+t.name+'<span class="tile-sub">'+t.color+(idx<3?" ★":"")+'</span></span>'
+  +(myIdx>=0?'<span class="tile-tag">★目標 '+(myIdx+1)+'</span>':"")
   +'</button>';
  }).join("");
- var burnHtml='<div class="burn-zone"><div class="bz-t">🔥 燃燒區（已被推倒）</div>'
- +(v.burned.length?'<div class="burn-list">'+v.burned.map(function(id){var t=TIKIS[id];
-    return '<span class="burn-item">'+tikiFig(t,30)+t.name+'（'+t.color+'）</span>';}).join("")+'</div>'
-  :'<div class="note">還沒有提基被推倒。最底下的提基隨時可能被燒掉！</div>')+'</div>';
+ var boardHtml='<div class="board-wrap"><div class="tiki-board" role="group" aria-label="提基名次板與計分軌">'
+  +'<span class="board-word">TIKI TOPPLE</span><span class="board-word r">TIKI TOPPLE</span>'
+  +stonesHtml+torchesHtml
+  +'<div class="tiki-column">'+tilesHtml+'</div>'
+  +pawnsHtml+'</div>'
+  +'<div class="burn-side"><div class="bz-t">🔥 燃燒區<br><span style="font-size:12px;font-weight:500">已被推倒的提基</span></div>'
+  +(v.burned.length?'<div class="burn-list">'+v.burned.map(function(id){var t=TIKIS[id];
+     return '<span class="burn-item">'+tikiFig(t,28)+t.name+'<br></span>';}).join("")+'</div>'
+   :'<div class="note">還沒有提基被推倒。柱子最底下那座隨時可能被燒掉！</div>')
+  +'</div></div>'
+  +'<div class="track-legend"><span>石頭軌＝總分位置：</span>'
+  +v.players.map(function(p,i){return '<span class="lg"><span class="dot" style="background:'+SEAT_COLORS[i]+'"></span>'+esc(p.name)+' '+p.total+' 分</span>';}).join("")
+  +'</div>';
  var canPlay=myTurn&&C.selCard>=0&&C.selTiki>=0;
  var actionsHtml='<div class="actions">'
  +'<button class="act-btn" disabled><span class="act-ico">🗿</span><span>'+(myTurn?"先選手牌，再點提基":"等待對手出牌")+'<small>'+(myTurn?"綠框是合法目標":"輪到你時手牌會亮起")+'</small></span></button>'
@@ -773,7 +864,7 @@ function renderGame(){
  +' · 進階變體：'+(v.settings.variant?"開":"關")+' · 場上剩 '+v.board.length+' 座提基</div></div></div>'
  +'<div class="game-grid"><div class="players">'+playersHtml+'</div>'
  +'<div class="board-card"><div class="board-head"><span class="bt">🗿 提基名次板</span><span class="pill warn">前 3 名計分</span></div>'
- +'<div class="msg">'+esc(v.lastMsg)+'</div>'+boardHtml+burnHtml+'</div>'
+ +'<div class="msg">'+esc(v.lastMsg)+'</div>'+boardHtml+'</div>'
  +actionsHtml+'</div>'
  +resultHtml
  +'<div class="bottom-area"><div class="bottom-head">我的目標與手牌（'+v.myHand.length+' 張）</div>'
