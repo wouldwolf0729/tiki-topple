@@ -381,6 +381,27 @@ html[data-theme="light"] .mytag{background:#ffe0d6;color:#8f2d12}
  .board-wrap{flex-direction:row}
  .burn-side{width:104px}
 }
+/* ===== 手機直式：玩家名字與狀態橫排，不逐字直排 ===== */
+.prow .nm,.prow .sub,.seat .nm,.seat .st,.phase-bar .ph,.track-legend .lg{writing-mode:horizontal-tb;word-break:normal;overflow-wrap:break-word}
+.backs-btn{white-space:nowrap;max-width:100%}
+@media(max-width:980px) and (orientation:portrait){
+ .players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .prow{flex:none;min-width:0;padding:8px 9px}
+ .prow .top{flex-wrap:nowrap;min-width:0}
+ .prow .avatar{width:40px;height:40px;font-size:18px}
+ .score-pill{font-size:12.5px;padding:5px 10px 5px 14px;white-space:nowrap}
+ .prow .nm{font-size:14.5px;line-height:1.35;margin:5px 0 0 2px}
+ .prow .sub{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:3px 0 0 2px;line-height:1.4}
+ .result-table td:first-child,.result-table th:first-child{min-width:76px;word-break:normal;overflow-wrap:break-word}
+}
+@media(max-width:360px) and (orientation:portrait){
+ .prow{padding:7px 7px}
+ .prow .avatar{width:36px;height:36px;font-size:16px}
+ .score-pill{font-size:11.5px;padding:4px 8px 4px 12px}
+ .prow .nm{font-size:13.5px}
+ .backs .bk{width:14px;height:20px;margin-left:-7px}
+ .backs .bk:first-child{margin-left:0}
+}
 </style>
 </head>
 <body>
