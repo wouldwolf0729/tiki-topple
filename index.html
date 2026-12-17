@@ -592,7 +592,7 @@ function botChoose(hand,board,burned,target,cardsPlayed,difficulty,cardsLeftTota
  return best;
 }
 /* ===== 狀態 ===== */
-var C={screen:"home",name:"",code:"",joinCode:"",error:"",busy:false,isHost:false,mySeat:-1,peer:null,conn:null,
+var C={screen:"home",name:"",code:"",joinCode:"",error:"",busy:"",isHost:false,mySeat:-1,peer:null,conn:null,
  home:{pc:4,diff:"medium",botSpeed:"medium",variantPush:false,variantSwap:false},room:null,view:null,selCard:-1,selTiki:-1,notes:{},freeNote:"",modal:null,solo:false,
  snapshot:null,hostSeat:0,reconnecting:false,leaving:false,toast:"",info:null,lastRound:0,lastHostMsg:0,chat:[],chatDraft:""};
 var SPEEDS=[["slow","慢"],["medium","中"],["fast","快"]];
@@ -934,7 +934,7 @@ function leaveToHome(msg){
  clearTimeout(botTimer);clearTimeout(reconTimer);stopCountdown();cleanupPeer();
  Object.keys(awayTimers).forEach(function(k){clearTimeout(awayTimers[k]);});awayTimers={};
  H=null;C.screen="home";C.room=null;C.view=null;C.isHost=false;C.mySeat=-1;C.solo=false;
- C.selCard=-1;C.selTiki=-1;C.modal=null;C.busy=false;C.error=msg||"";
+ C.selCard=-1;C.selTiki=-1;C.modal=null;C.busy="";C.error=msg||"";
  C.snapshot=null;C.reconnecting=false;C.leaving=false;migrating=false;C.notes={};C.freeNote="";C.lastRound=0;C.info=null;C.chat=[];C.chatDraft="";
  render();
 }
@@ -974,9 +974,10 @@ function myName(){
  C.name=n;return n;
 }
 function uiCreate(){
+ if(C.busy)return;
  var name=myName();
  if(typeof Peer==="undefined"){C.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
- cleanupPeer();C.busy=true;C.error="";C.chat=[];C.chatDraft="";render();
+ cleanupPeer();C.busy="create";C.error="";C.chat=[];C.chatDraft="";render();
  tryHost(name,makeCode(),0);
 }
 function tryHost(name,code,attempt){
@@ -984,7 +985,7 @@ function tryHost(name,code,attempt){
  peer.on("open",function(){
   H=newHost(code,{pc:C.home.pc,diff:C.home.diff,botSpeed:C.home.botSpeed,variantPush:C.home.variantPush,variantSwap:C.home.variantSwap,botFill:true},false);
   H.seats=[seatObj(name,false)];resetSeatsKeepHumans();
-  C.isHost=true;C.mySeat=0;C.code=code;C.screen="room";C.busy=false;C.solo=false;
+  C.isHost=true;C.mySeat=0;C.code=code;C.screen="room";C.busy="";C.solo=false;
   C.room=roomView();render();
  });
  peer.on("disconnected",function(){try{peer.reconnect();}catch(e){}});
@@ -995,7 +996,7 @@ function tryHost(name,code,attempt){
  });
  peer.on("error",function(err){
   if(err&&err.type==="unavailable-id"&&attempt<5){try{peer.destroy();}catch(e){}tryHost(name,makeCode(),attempt+1);return;}
-  if(!H){C.busy=false;C.error="建立房間失敗，請檢查網路後再試一次。";cleanupPeer();render();}
+  if(!H){C.busy="";C.error="建立房間失敗，請檢查網路後再試一次。";cleanupPeer();render();}
   else{try{if(peer.disconnected)peer.reconnect();}catch(e){}}
  });
 }
@@ -1069,7 +1070,7 @@ function guestOnData(d,markJoined){
  if(d.t==="joined"){
   var wasRecon=C.reconnecting;
   if(markJoined)markJoined();
-  C.busy=false;C.isHost=false;C.mySeat=d.seat;C.code=d.code;C.reconnecting=false;migrating=false;
+  C.busy="";C.isHost=false;C.mySeat=d.seat;C.code=d.code;C.reconnecting=false;migrating=false;
   clearTimeout(reconTimer);
   if(C.screen!=="game")C.screen="room";
   if(wasRecon)showToast("已重新連上，遊戲繼續");else render();
@@ -1077,7 +1078,7 @@ function guestOnData(d,markJoined){
  else if(d.t==="reject"){
   if(markJoined)markJoined();
   if(C.reconnecting){scheduleRecon();}
-  else{C.busy=false;C.error=d.msg;cleanupPeer();render();}
+  else{C.busy="";C.error=d.msg;cleanupPeer();render();}
  }
  else if(d.t==="room"){
   if(C.screen==="game"){C.notes={};C.freeNote="";C.lastRound=0;C.selCard=-1;C.selTiki=-1;}
@@ -1206,7 +1207,7 @@ function becomeHost(attempt){
 function guestAttempt(isReconnect){
  if(C.leaving||C.isHost)return;
  if(typeof Peer==="undefined"){
-  if(!isReconnect){C.busy=false;C.error="連線元件載入失敗，請檢查網路後重新整理。";render();}
+  if(!isReconnect){C.busy="";C.error="連線元件載入失敗，請檢查網路後重新整理。";render();}
   else scheduleRecon();
   return;
  }
@@ -1242,20 +1243,22 @@ function guestAttempt(isReconnect){
 function guestAttemptFailed(isReconnect){
  if(C.leaving||C.isHost)return;
  if(isReconnect||C.reconnecting){scheduleRecon();return;}
- C.busy=false;
+ C.busy="";
  C.error="找不到這個房間，請確認房間碼是否正確，房主的頁面也要保持開啟。";
  cleanupPeer();render();
 }
 function uiJoin(){
+ if(C.busy)return;
  var name=myName();
  var el=document.getElementById("codeInput");
  var code=(el?el.value:C.joinCode||"").trim().toUpperCase();
  if(code.length<4){C.error="請輸入房間碼。";render();return;}
  if(typeof Peer==="undefined"){C.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
- cleanupPeer();C.busy=true;C.error="";C.joinCode=code;C.code=code;C.name=name;C.leaving=false;C.reconnecting=false;C.chat=[];C.chatDraft="";render();
+ cleanupPeer();C.busy="join";C.error="";C.joinCode=code;C.code=code;C.name=name;C.leaving=false;C.reconnecting=false;C.chat=[];C.chatDraft="";render();
  guestAttempt(false);
 }
 function uiSolo(){
+ if(C.busy)return;
  var name=myName();
  cleanupPeer();
  H=newHost("SOLO",{pc:C.home.pc,diff:C.home.diff,botSpeed:C.home.botSpeed,variantPush:C.home.variantPush,variantSwap:C.home.variantSwap,botFill:true},true);
@@ -1404,12 +1407,12 @@ function renderHome(){
  +'<label class="f">機器人出牌速度</label>'+segHtml(h.botSpeed,SPEEDS,"setHomeSpeed")
  +'<label class="f">變體：-2 下推（TIKI PUSH，多 1 張）</label>'+segHtml(h.variantPush?"on":"off",[["off","關閉"],["on","開啟"]],"setHomePush")
  +'<label class="f">變體：交換（TIKI WIKI，多 1 張）</label>'+segHtml(h.variantSwap?"on":"off",[["off","關閉"],["on","開啟"]],"setHomeSwap")
- +'<button class="btn" onclick="uiCreate()" '+(C.busy?"disabled":"")+'>'+(C.busy?"建立中…":"建立房間")+'</button>'
+ +'<button class="btn" onclick="uiCreate()" '+(C.busy?"disabled":"")+'>'+(C.busy==="create"?"建立中…":"建立房間")+'</button>'
  +'<p class="note">朋友輸入房間碼或邀請連結就能加入，免帳號。房主斷線會由其他玩家接手，遊戲繼續。空位可由機器人補位。</p></div>'
  +'<div class="card"><h2>加入房間／快速單人</h2>'
  +'<label class="f">房間碼</label><input class="txt" id="codeInput" maxlength="8" placeholder="輸入朋友給的房間碼" value="'+esc(C.joinCode)+'" style="text-transform:uppercase">'
- +'<button class="btn alt" onclick="uiJoin()" '+(C.busy?"disabled":"")+'>'+(C.busy?"加入中…":"加入房間")+'</button>'
- +'<button class="btn gold" onclick="uiSolo()">快速單人測試（機器人補滿）</button>'
+ +'<button class="btn alt" onclick="uiJoin()" '+(C.busy?"disabled":"")+'>'+(C.busy==="join"?"加入中…":"加入房間")+'</button>'
+ +'<button class="btn gold" onclick="uiSolo()" '+(C.busy?"disabled":"")+'>快速單人測試（機器人補滿）</button>'
  +'<p class="note">快速單人會用左邊選的人數、難度、出牌速度與兩個變體開關，立刻和機器人開打。切到背景不會被踢出；斷線會自動重連，房主斷線會由其他玩家接手，遊戲繼續。</p></div>'
  +'</div>'+rulesHtml()+'</div>';
 }
