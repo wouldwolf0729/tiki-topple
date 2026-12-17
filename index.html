@@ -595,9 +595,9 @@ function botChoose(hand,board,burned,target,cardsPlayed,difficulty,cardsLeftTota
 var C={screen:"home",name:"",code:"",joinCode:"",error:"",busy:false,isHost:false,mySeat:-1,peer:null,conn:null,
  home:{pc:4,diff:"medium",botSpeed:"medium",variantPush:false,variantSwap:false},room:null,view:null,selCard:-1,selTiki:-1,notes:{},freeNote:"",modal:null,solo:false,
  snapshot:null,hostSeat:0,reconnecting:false,leaving:false,toast:"",info:null,lastRound:0,lastHostMsg:0,chat:[],chatDraft:""};
-var SPEEDS=[["xslow","超慢（思考3倍）"],["slow","慢（思考2倍）"],["medium","中（思考1倍）"],["fast","快（思考0.5倍）"]];
-var BOT_DELAYS={xslow:750*3,slow:750*2,medium:750,fast:750*0.5};
-function speedLabel(v){for(var i=0;i<SPEEDS.length;i++)if(SPEEDS[i][0]===v)return SPEEDS[i][1];return "中（思考1倍）";}
+var SPEEDS=[["xslow","超慢"],["slow","慢"],["medium","中"],["fast","快"]];
+var BOT_DELAYS={xslow:750*6,slow:750*4,medium:750*2,fast:750*1};
+function speedLabel(v){for(var i=0;i<SPEEDS.length;i++)if(SPEEDS[i][0]===v)return SPEEDS[i][1];return "中";}
 var H=null; /* 房主權威狀態 */
 var conns={}; /* peerId -> conn */
 var botTimer=null,countTimer=null,awayTimers={},reconTimer=null,reconDeadline=0,migrating=false,toastTimer=null,pingStarted=false;
@@ -765,7 +765,7 @@ function scheduleBot(){
    else{var pc=H.settings.pc,nx=seat,g=0;do{nx=(nx+1)%pc;g++;}while(H.G.players[nx].hand.length===0&&g<=pc);H.G.turn=nx;}
   }
   broadcastAll();scheduleBot();
- },BOT_DELAYS[H.settings.botSpeed]||750);
+ },BOT_DELAYS[H.settings.botSpeed]||1500);
 }
 function viewFor(seat){
  var G=H.G,reveal=G.phase!=="play";
