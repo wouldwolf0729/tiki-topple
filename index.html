@@ -538,6 +538,108 @@ html[data-theme="light"] .mytag{background:#ffe0d6;color:#8f2d12}
  .actions .act-btn{font-size:11.5px;min-height:54px}
  .actions .act-btn.main{font-size:13.5px}
 }
+/* ===== 手機直式 BGA 式：頂薄玩家列／薄提示／中央棋盤最大寬／底部任務＋手牌＋行動小藥丸 ===== */
+@media(max-width:980px) and (orientation:portrait){
+ .wrap{padding-left:5px;padding-right:5px}
+ .with-corner{padding-top:38px}
+ /* 薄提示列 */
+ .topbar{gap:5px;margin-bottom:5px}
+ .round-badge{padding:3px 8px;border-radius:10px}
+ .round-badge .r1{display:none}
+ .round-badge .r2{font-size:16px}
+ .phase-bar{padding:4px 9px;border-radius:10px}
+ .phase-bar .ph{font-size:14.5px}
+ .phase-bar .ds{font-size:10px;line-height:1.35}
+ .last-action{margin-bottom:5px;padding:5px 9px;font-size:11.5px;line-height:1.4;border-radius:10px}
+ /* 一欄到底，不再左欄 */
+ .game-grid{display:flex;flex-direction:column;gap:6px}
+ /* 頂部薄玩家列：一列橫排 */
+ .players{display:flex;flex-direction:row;flex-wrap:nowrap;gap:5px}
+ .prow{flex:1 1 0;min-width:0;padding:5px 6px;border-radius:11px;border-width:2px}
+ .prow .top{flex-direction:row;align-items:center;gap:5px;flex-wrap:nowrap}
+ .prow .avatar{width:24px;height:24px;font-size:12.5px;border-width:2px}
+ .score-pill{margin:0;font-size:10.5px;padding:2px 7px;white-space:nowrap}
+ .score-pill small{display:none}
+ .prow .nm{font-size:11px;line-height:1.28;margin:3px 0 0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+ .prow .sub{font-size:9.5px;line-height:1.35;margin:1px 0 0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+ .prow .sub .backs-btn{display:none}
+ /* 中央棋盤最大寬 */
+ .board-card{width:100%;padding:6px;border-radius:14px}
+ .board-head{margin-bottom:4px}
+ .board-head .bt{font-size:13px}
+ .msg{font-size:11.5px;padding:5px 9px;margin-bottom:6px}
+ .board-wrap{flex-direction:column;gap:5px}
+ .tiki-board{width:100%;aspect-ratio:3/4.1;border-width:4px;border-radius:11px}
+ .tiki-column{left:17.5%;right:17.5%;top:11%;bottom:11%;gap:3px}
+ .tiki-tile{gap:6px;padding:2px 7px;border-radius:7px}
+ .tile-rank{width:21px;height:21px;font-size:12px}
+ .tiki-tile .fig{width:24px;height:24px}
+ .tile-name{font-size:14.5px;white-space:nowrap;overflow:visible;text-overflow:clip}
+ .tile-sub{display:block;font-size:10px;white-space:nowrap}
+ .tile-tag{font-size:10px;padding:2px 6px}
+ .stone{font-size:9.5px}
+ .stone.start{font-size:8.5px}
+ .pawn{width:18px;height:18px;font-size:10px}
+ .burn-side{width:auto;padding:5px 8px;flex-direction:row;align-items:center;gap:7px;flex-wrap:wrap;border-radius:11px}
+ .burn-side .bz-t{font-size:11.5px}
+ .burn-side .bz-t br,.burn-side .bz-t span,.burn-side .note{display:none}
+ .burn-side .burn-list{flex-direction:row;flex-wrap:wrap;gap:4px}
+ .burn-side .burn-item{font-size:11px;padding:2px 8px 2px 3px}
+ .track-legend{gap:3px 8px;margin-top:5px;font-size:10.5px}
+ /* 行動小藥丸列（棋盤下、手牌上，捲動時黏在底部方便按） */
+ .actions{flex-direction:row;flex-wrap:wrap;gap:6px;position:sticky;bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:30;
+  background:rgba(6,34,42,.92);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+ html[data-theme="light"] .actions{background:rgba(255,255,255,.95)}
+ .actions .act-btn{flex:1 1 0;width:auto;min-height:44px;flex-direction:row;justify-content:center;gap:5px;
+  padding:6px 8px;font-size:12.5px;line-height:1.25;text-align:center;border-width:2.5px;border-radius:999px;white-space:nowrap}
+ .actions .act-btn small{display:none}
+ .actions .act-btn.main{flex:1.25 1 0;min-height:44px;font-size:14.5px;padding:6px 8px}
+ .act-ico{width:22px;height:22px;font-size:12px;border-radius:7px}
+ /* 底部：任務橫帶一列＋手牌小卡列 */
+ .bottom-area{margin-top:7px;padding:8px;border-radius:15px}
+ .bottom-head{font-size:12.5px;margin-bottom:6px}
+ .bottom-cols{display:flex;flex-direction:column;gap:7px;align-items:stretch}
+ .target-card{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:7px;border-radius:12px}
+ .target-card .tc-t{grid-column:1/-1;font-size:11px;margin-bottom:0}
+ .tgt-band{flex-direction:column;gap:2px;padding:6px 4px 7px;margin:0;text-align:center}
+ .tgt-band .tgt-fig{width:30px;height:34px}
+ .tgt-band .tgt-fig svg{width:24px;height:24px}
+ .tgt-band .tgt-main{width:100%}
+ .tgt-band .tgt-name{font-size:12px;letter-spacing:0;white-space:nowrap}
+ .tgt-band .tgt-score{font-size:11px;white-space:nowrap}
+ .tgt-band .tgt-sub{display:none}
+ .hand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .hcard{width:auto;min-width:0;min-height:92px;padding:5px 4px 6px;border-width:3.5px;border-radius:10px}
+ .hcard .corner{width:16px;height:16px;font-size:9px}
+ .hcard .arc{display:none}
+ .hcard .mid{min-height:40px;gap:3px}
+ .hcard .strip{display:none}
+ .hcard .big{font-size:36px}
+ .hcard .big.wide{font-size:27px}
+ .hcard .big svg{width:30px;height:38px}
+ .hcard .ct{font-size:12px;padding:4px 2px 5px;border-radius:8px}
+ .hcard .cd{display:none}
+ .hcard.sel{transform:translateY(-5px)}
+ /* 聊天／筆記／紀錄在下方 */
+ .chat-box,.notes,.free-note,.log{margin-top:9px;padding:11px 12px}
+}
+@media(max-width:360px) and (orientation:portrait){
+ .prow{padding:4px 5px}
+ .prow .avatar{width:21px;height:21px;font-size:11px}
+ .score-pill{font-size:9.5px;padding:2px 5px}
+ .prow .nm{font-size:10.5px}
+ .tiki-column{left:16%;right:16%}
+ .tile-name{font-size:13px}
+ .tile-tag{font-size:9px;padding:2px 4px}
+ .tiki-tile .fig{width:20px;height:20px}
+ .tile-rank{width:19px;height:19px;font-size:11px}
+ .actions .act-btn{font-size:11.5px;padding:6px 4px}
+ .actions .act-btn.main{font-size:13px}
+ .tgt-band .tgt-name{font-size:11px}
+ .hcard{min-height:86px}
+ .hcard .big{font-size:31px}
+ .hcard .ct{font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -700,7 +802,7 @@ var C={screen:"home",name:"",code:"",joinCode:"",error:"",busy:"",isHost:false,m
  home:{pc:4,diff:"medium",botSpeed:"medium",variantPush:false,variantSwap:false},room:null,view:null,selCard:-1,selTiki:-1,notes:{},freeNote:"",modal:null,solo:false,
  snapshot:null,hostSeat:0,reconnecting:false,leaving:false,toast:"",info:null,lastRound:0,lastHostMsg:0,chat:[],chatDraft:""};
 var SPEEDS=[["xslow","超慢"],["slow","慢"],["medium","中"],["fast","快"]];
-var BOT_DELAYS={xslow:2400,slow:1600,medium:800,fast:400};
+var BOT_DELAYS={xslow:6000,slow:4000,medium:2000,fast:1000};
 function speedLabel(v){for(var i=0;i<SPEEDS.length;i++)if(SPEEDS[i][0]===v)return SPEEDS[i][1];return "中";}
 var H=null; /* 房主權威狀態 */
 var conns={}; /* peerId -> conn */
@@ -869,7 +971,7 @@ function scheduleBot(){
    else{var pc=H.settings.pc,nx=seat,g=0;do{nx=(nx+1)%pc;g++;}while(H.G.players[nx].hand.length===0&&g<=pc);H.G.turn=nx;}
   }
   broadcastAll();scheduleBot();
- },BOT_DELAYS[H.settings.botSpeed]||800);
+ },BOT_DELAYS[H.settings.botSpeed]||2000);
 }
 function viewFor(seat){
  var G=H.G,reveal=G.phase!=="play";
