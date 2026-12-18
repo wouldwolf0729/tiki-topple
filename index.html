@@ -1717,7 +1717,7 @@ function renderGame(){
   var at=pawnSpots[i],same=pawnSpots.filter(function(s){return s===at;}).length;
   var nth=pawnSpots.slice(0,i).filter(function(s){return s===at;}).length;
   var pp=spotPos(at),dx=(nth-(same-1)/2)*15,dy=same>2?((nth%2)?8:-8):0;
-  if(pp.x<20)dx+=20; if(pp.x>80)dx-=20; if(pp.y>90)dy-=12; if(pp.y<10)dy+=12; if(at===0){dx+=22;dy+=10;}
+  if(pp.x<20)dx+=20; if(pp.x>80)dx-=20; if(pp.y>90)dy-=18; if(pp.y<10)dy+=18; /* overlap-fix-v1: 棋子離分數石中心遠一點，不蓋分數數字 */ if(at===0){dx+=22;dy+=10;}
   return '<span class="pawn" title="'+esc(p.name)+'：'+p.total+' 分" style="left:calc('+pp.x+'% + '+dx+'px);top:calc('+pp.y+'% + '+dy+'px);background:'+SEAT_COLORS[i]+';color:'+seatTextColor(i)+'">'+esc(p.name.charAt(0))+'</span>';
  }).join("");
  var torchesHtml=[16,36,56,76].map(function(y){
@@ -1860,5 +1860,60 @@ if(typeof document!=="undefined"&&document.getElementById("app")){
 var TT={TIKIS:TIKIS,deckFor:deckFor,legalTargets:legalTargets,applyMove:applyMove,scoreTargets:scoreTargets,botChoose:botChoose};
 if(typeof module!=="undefined"&&module.exports)module.exports=TT;
 </script>
+<!-- scroll-preserve-v1: 玩家列/手牌列等捲動位置在重繪後保留，不跳回原位 -->
+<script>
+(function(){
+  if(window.__scrollPreserveV1)return;window.__scrollPreserveV1=1;
+  var store={};
+  function keyOf(el){
+    var base=(el.id?('#'+el.id):'')+'|'+(typeof el.className==='string'?el.className:'');
+    if(!el.id&&!el.className)return null;
+    var all=document.querySelectorAll(el.tagName.toLowerCase()+(el.id?'#'+CSS.escape(el.id):''));
+    var idx=0;for(var i=0;i<all.length;i++){if(all[i]===el){idx=i;break;}}
+    // 同 class 多個元素時用出現順序區分
+    if(!el.id&&el.className){
+      var same=document.getElementsByClassName(el.className.split(' ')[0]);
+      var n=0;for(var j=0;j<same.length;j++){if(same[j]===el){n=j;break;}}
+      return base+'|'+n;
+    }
+    return base+'|'+idx;
+  }
+  function excluded(el){
+    var s=((el.id||'')+' '+(typeof el.className==='string'?el.className:'')).toLowerCase();
+    return /chat|log|message|note|textarea/.test(s)||el.tagName==='TEXTAREA'||el.tagName==='INPUT';
+  }
+  document.addEventListener('scroll',function(e){
+    var el=e.target;
+    if(!el||el===document||el===window||!el.tagName||excluded(el))return;
+    if(el.scrollLeft||el.scrollTop){
+      var k=keyOf(el);if(k)store[k]={l:el.scrollLeft,t:el.scrollTop};
+    }
+  },true);
+  function restore(){
+    if(!Object.keys(store).length)return;
+    var els=document.querySelectorAll('body *');
+    for(var i=0;i<els.length;i++){
+      var el=els[i];
+      if(excluded(el))continue;
+      if(el.scrollWidth<=el.clientWidth&&el.scrollHeight<=el.clientHeight)continue;
+      var k=keyOf(el);if(!k||!store[k])continue;
+      if(Math.abs(el.scrollLeft-store[k].l)>1)el.scrollLeft=store[k].l;
+      if(Math.abs(el.scrollTop-store[k].t)>1)el.scrollTop=store[k].t;
+    }
+  }
+  var pending=false;
+  function schedule(){
+    if(pending)return;pending=true;
+    requestAnimationFrame(function(){pending=false;restore();});
+  }
+  function start(){
+    if(!document.body)return;
+    new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);
+  else start();
+})();
+</script>
+
 </body>
 </html>
